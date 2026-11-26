@@ -1,9 +1,10 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import posthog from 'posthog-js'
+import { gtmEvent } from '../../../lib/gtm'
 import { dashboardUrl } from '@/lib/selectedProject'
 import { FaInstagram, FaFacebook, FaXTwitter, FaLinkedin, FaTiktok, FaYoutube } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
@@ -1463,6 +1464,7 @@ export default function OnboardingPage() {
     if (!res.ok || !json.success) {
       throw new Error(json.error || 'No pudimos completar el autocompletado')
     }
+    gtmEvent('onboarding_autocomplete', { step, step_name: STEPS[step - 1]?.label, tipo })
     return json.data
   }
 
@@ -1471,6 +1473,19 @@ export default function OnboardingPage() {
     const el = document.getElementById('onboarding-main')
     if (el) el.scrollTop = 0
   }, [step])
+
+  // GTM: un evento por paso visto. Si la URL trae ?step=N, el primer render (step=1) se omite para no
+  // contar un paso 1 falso; el efecto de carga aplica N y este efecto vuelve a correr con el paso real.
+  const lastTrackedStep = useRef<number | null>(null)
+  useEffect(() => {
+    if (lastTrackedStep.current === null) {
+      const fromUrl = parseInt(new URLSearchParams(window.location.search).get('step') || '', 10)
+      if (fromUrl && fromUrl !== step) { lastTrackedStep.current = -1; return }
+    }
+    if (lastTrackedStep.current === step) return
+    lastTrackedStep.current = step
+    gtmEvent('onboarding_step_view', { step, step_name: STEPS[step - 1]?.label, is_editing: isEditing })
+  }, [step, isEditing])
 
   // Cargar datos existentes del proyecto y step inicial de URL
   useEffect(() => {
@@ -1598,8 +1613,10 @@ export default function OnboardingPage() {
     setErrorMsg('')
     try {
       await saveProgress()
+      gtmEvent('onboarding_save', { step, step_name: STEPS[step - 1]?.label, is_editing: isEditing })
       router.push(dashPath)
     } catch(e: any) {
+      gtmEvent('onboarding_error', { step, step_name: STEPS[step - 1]?.label, action: 'save', message: String(e?.message || '').slice(0, 100) })
       setErrorMsg(e.message)
     } finally {
       setLoading(false)
@@ -1644,6 +1661,13 @@ export default function OnboardingPage() {
         monitor_areas: (data.monitorAreas || []).length,
         is_editing: isEditing,
       })
+      gtmEvent('onboarding_complete', {
+        plan: String(data.frequency || 'WEEKLY').toLowerCase(),
+        billing: data.annualBilling ? 'annual' : 'monthly',
+        direct_competitors: (data.directCompetitors || []).filter((c: any) => c.name).length,
+        monitor_areas: (data.monitorAreas || []).length,
+        is_editing: isEditing,
+      })
       if (isEditing) {
         router.push(dashPath)
       } else if (res.freeFullReportAvailable) {
@@ -1662,6 +1686,7 @@ export default function OnboardingPage() {
         router.push(`/checkout?plan=${plan}&billing=${billing}${res.projectId ? `&projectId=${res.projectId}` : ''}`)
       }
     } catch (err: any) {
+      gtmEvent('onboarding_error', { step, step_name: STEPS[step - 1]?.label, action: 'activate', message: String(err?.message || '').slice(0, 100) })
       setErrorMsg(err.message)
       setLoading(false)
     }

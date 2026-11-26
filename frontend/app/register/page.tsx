@@ -1,10 +1,11 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Mail, Lock, User, Phone, Building2, MapPin, Ticket, ArrowRight, ArrowLeft, CheckCircle, Sparkles } from 'lucide-react'
 import posthog from 'posthog-js'
 import { trackMeta } from '@/lib/metaPixel'
 import { resendConfirmationEmail } from '@/lib/authLinkError'
+import { gtmEvent } from '@/lib/gtm'
 
 export default function RegisterPage() {
   const [step, setStep] = useState<1 | 2>(1)
@@ -25,7 +26,22 @@ export default function RegisterPage() {
   const [pendingConfirmation, setPendingConfirmation] = useState(false)
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
 
+  // GTM: embudo de registro. Solo se envía el nombre del campo, nunca lo que escribe la persona.
+  useEffect(() => { gtmEvent('register_step_view', { step }) }, [step])
+  useEffect(() => {
+    const started = new Set<string>()
+    const onFocusIn = (e: FocusEvent) => {
+      const field = (e.target as HTMLElement | null)?.getAttribute?.('data-field')
+      if (!field || started.has(field)) return
+      started.add(field)
+      gtmEvent('register_field_start', { field, step })
+    }
+    document.addEventListener('focusin', onFocusIn)
+    return () => document.removeEventListener('focusin', onFocusIn)
+  }, [step])
+
   const handleResend = async () => {
+    gtmEvent('register_resend_click')
     setResendState('sending')
     setResendState(await resendConfirmationEmail(email.trim()) ? 'sent' : 'failed')
   }
@@ -34,26 +50,32 @@ export default function RegisterPage() {
 
   const handleAdvance = () => {
     if (password.length < 6) {
+      gtmEvent('register_validation_error', { step: 1, reason: 'password_short' })
       setError('La contraseña debe tener al menos 6 caracteres')
       return
     }
     setError('')
+    gtmEvent('register_advance', { from_step: 1 })
     setStep(2)
   }
 
   const handleRegister = async () => {
     if (!firstName.trim()) {
+      gtmEvent('register_validation_error', { step: 2, reason: 'first_name_required' })
       setError('El nombre es requerido')
       return
     }
     if (!lastName.trim()) {
+      gtmEvent('register_validation_error', { step: 2, reason: 'last_name_required' })
       setError('El apellido es requerido')
       return
     }
     if (!acceptedTerms) {
+      gtmEvent('register_validation_error', { step: 2, reason: 'terms_required' })
       setError('Debes aceptar el Aviso de Privacidad y los Términos y Condiciones')
       return
     }
+    gtmEvent('register_submit', { has_promo_code: !!promoCode.trim(), has_company: !!company.trim() })
     setLoading(true)
     setError('')
     try {
@@ -65,6 +87,7 @@ export default function RegisterPage() {
       })
       const result = await res.json()
       if (!res.ok) {
+        gtmEvent('register_error', { status: res.status, code: result.code || 'unknown' })
         setPendingConfirmation(result.code === 'registration_pending')
         setError(result.error || 'Ocurrió un error. Intenta de nuevo.')
         posthog.captureException(new Error(result.error || 'register_failed'), { email })
@@ -73,8 +96,10 @@ export default function RegisterPage() {
       }
       posthog.capture('user_signed_up', { email, name: `${firstName} ${lastName}` })
       trackMeta('CompleteRegistration', {}, { once: `registration:${email.trim().toLowerCase()}` })
+      gtmEvent('register_success', { has_promo_code: !!promoCode.trim() })
       setSuccess(true)
     } catch (e) {
+      gtmEvent('register_error', { status: 0, code: 'network' })
       setError('Ocurrió un error. Intenta de nuevo.')
       setLoading(false)
     }
@@ -128,7 +153,7 @@ export default function RegisterPage() {
                 <label className="text-sm text-gray-400 font-medium mb-1.5 block">Email empresarial</label>
                 <div className="relative">
                   <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="carlos@empresa.com"
+                  <input type="email" data-field="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="carlos@empresa.com"
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pl-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                 </div>
               </div>
@@ -136,7 +161,7 @@ export default function RegisterPage() {
                 <label className="text-sm text-gray-400 font-medium mb-1.5 block">Contraseña</label>
                 <div className="relative">
                   <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres"
+                  <input type="password" data-field="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres"
                     onKeyDown={e => e.key === 'Enter' && canAdvanceToStep2 && handleAdvance()}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pl-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                 </div>
@@ -158,13 +183,13 @@ export default function RegisterPage() {
                   <label className="text-sm text-gray-400 font-medium mb-1.5 block">Nombre</label>
                   <div className="relative">
                     <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                    <input type="text" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="Carlos"
+                    <input type="text" data-field="firstName" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="Carlos"
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pl-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                   </div>
                 </div>
                 <div>
                   <label className="text-sm text-gray-400 font-medium mb-1.5 block">Apellido</label>
-                  <input type="text" value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Mendoza"
+                  <input type="text" data-field="lastName" value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Mendoza"
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                 </div>
               </div>
@@ -172,7 +197,7 @@ export default function RegisterPage() {
                 <label className="text-sm text-gray-400 font-medium mb-1.5 block">Teléfono (opcional)</label>
                 <div className="relative">
                   <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+52 55 1234 5678"
+                  <input type="tel" data-field="phone" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+52 55 1234 5678"
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pl-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                 </div>
               </div>
@@ -180,7 +205,7 @@ export default function RegisterPage() {
                 <label className="text-sm text-gray-400 font-medium mb-1.5 block">Empresa (opcional)</label>
                 <div className="relative">
                   <Building2 size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder="Mi Empresa S.A."
+                  <input type="text" data-field="company" value={company} onChange={e => setCompany(e.target.value)} placeholder="Mi Empresa S.A."
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pl-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                 </div>
               </div>
@@ -189,19 +214,19 @@ export default function RegisterPage() {
                   <label className="text-sm text-gray-400 font-medium mb-1.5 block">Ciudad (opcional)</label>
                   <div className="relative">
                     <MapPin size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                    <input type="text" value={city} onChange={e => setCity(e.target.value)} placeholder="Ciudad de México"
+                    <input type="text" data-field="city" value={city} onChange={e => setCity(e.target.value)} placeholder="Ciudad de México"
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pl-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                   </div>
                 </div>
                 <div>
                   <label className="text-sm text-gray-400 font-medium mb-1.5 block">Estado (opcional)</label>
-                  <input type="text" value={state} onChange={e => setState(e.target.value)} placeholder="CDMX"
+                  <input type="text" data-field="state" value={state} onChange={e => setState(e.target.value)} placeholder="CDMX"
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                 </div>
               </div>
               <div>
                 <label className="text-sm text-gray-400 font-medium mb-1.5 block">País (opcional)</label>
-                <input type="text" value={country} onChange={e => setCountry(e.target.value)} placeholder="México"
+                <input type="text" data-field="country" value={country} onChange={e => setCountry(e.target.value)} placeholder="México"
                   onKeyDown={e => e.key === 'Enter' && firstName.trim() && lastName.trim() && handleRegister()}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
               </div>
@@ -209,12 +234,12 @@ export default function RegisterPage() {
                 <label className="text-sm text-gray-400 font-medium mb-1.5 block">Código promocional (opcional)</label>
                 <div className="relative">
                   <Ticket size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input type="text" value={promoCode} onChange={e => setPromoCode(e.target.value)} placeholder="Ej. PROMO2026"
+                  <input type="text" data-field="promoCode" value={promoCode} onChange={e => setPromoCode(e.target.value)} placeholder="Ej. PROMO2026"
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pl-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-violet-500/50 transition-all" />
                 </div>
               </div>
               <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                <input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)}
+                <input type="checkbox" data-field="acceptedTerms" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/5 accent-blue-600 flex-shrink-0" />
                 <span className="text-xs text-gray-400 leading-relaxed">
                   He leído y acepto el{' '}

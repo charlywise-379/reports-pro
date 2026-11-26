@@ -5,6 +5,8 @@ import Image from 'next/image'
 import Reveal from './Reveal'
 import { trackMeta } from '@/lib/metaPixel'
 import FloatingHexes from './FloatingHexes'
+import LandingTracker from './LandingTracker'
+import { gtmEvent } from '@/lib/gtm'
 
 const NAVY = '#191462'
 const CREAM = '#F7F5F2'
@@ -200,6 +202,7 @@ function CarouselArrow({ dir, onClick, ariaLabel }: { dir: 'left' | 'right'; onC
   return (
     <button
       onClick={onClick}
+      data-gtm="carousel_click" data-gtm-label={ariaLabel}
       aria-label={ariaLabel}
       className="w-11 h-11 md:w-[75px] md:h-[35px] rounded-full flex items-center justify-center flex-shrink-0 transition-transform hover:scale-105"
       style={{ background: PURPLE }}
@@ -467,11 +470,14 @@ export default function Landing2Page() {
       })
       const data = await res.json()
       if (!res.ok) {
+        gtmEvent('contact_error', { status: res.status })
         setContactError(data.error || 'Ocurrió un error. Intenta de nuevo.')
         return
       }
+      gtmEvent('contact_submit')
       setContactSent(true)
     } catch {
+      gtmEvent('contact_error', { status: 0 })
       setContactError('Ocurrió un error. Intenta de nuevo.')
     } finally {
       setContactLoading(false)
@@ -500,7 +506,8 @@ export default function Landing2Page() {
       </div>
 
       {/* ── HEADER ─────────────────────────────────────────── */}
-      <header id="inicio" className="sticky top-0 z-50" style={{ background: CREAM }}>
+      <LandingTracker />
+      <header id="inicio"className="sticky top-0 z-50" style={{ background: CREAM }}>
         <div className="flex items-center justify-between gap-6 px-6 md:px-10 lg:px-[max(4vw,calc((100vw_-_1520px)/2))] py-4 md:py-5">
           <Link href="/" className="flex items-center shrink-0">
             <Image src="/landing-2/logo-full-dark.png" alt="Omni Reports" width={165} height={35} className="h-8 md:h-9 w-auto" priority />
@@ -549,7 +556,7 @@ export default function Landing2Page() {
       </header>
 
       {/* ── HERO ───────────────────────────────────────────── */}
-      <section className="relative px-6 pt-12 lg:pt-14 pb-24 md:pb-32 text-center overflow-hidden" style={{ background: CREAM }}>
+      <section data-gtm-section="hero" className="relative px-6 pt-12 lg:pt-14 pb-24 md:pb-32 text-center overflow-hidden" style={{ background: CREAM }}>
         {/* Fondo hexagonal estático — dos copias de la misma imagen, una
             normal y otra rotada 180° (no animada, no gira), posicionadas
             en esquinas opuestas: arriba-izquierda y abajo-derecha del
@@ -603,7 +610,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── ¿TE HA PASADO? (carrusel) ───────────────────────── */}
-      <section className={`${PX} py-16 md:py-20`}>
+      <section data-gtm-section="problema" className={`${PX} py-16 md:py-20`}>
         <style>{`@keyframes painIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`}</style>
         <div className="max-w-[1400px] mx-auto grid lg:grid-cols-[515fr_889fr] gap-10 lg:gap-0 items-center">
           <Reveal className="text-center lg:pr-[4%]">
@@ -654,7 +661,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── FUNCIONA SOLO. TÚ SOLO LEES. ───────────────────── */}
-      <section className="px-6 text-center pb-10 md:pb-14">
+      <section data-gtm-section="solucion" className="px-6 text-center pb-10 md:pb-14">
         <Reveal>
           <h2 className={T.size50} style={{ ...newake, color: NAVY }}>
             Funciona solo. <br />Tú solo lees.
@@ -663,7 +670,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── CÓMO FUNCIONA (3 PASOS) ────────────────────────── */}
-      <section id="servicios" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] pb-20 md:pb-28">
+      <section data-gtm-section="como_funciona" id="servicios" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] pb-20 md:pb-28">
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-y-8 lg:gap-x-[clamp(16px,2.83vw,40px)] max-lg:max-w-[560px]">
           {[
             {
@@ -687,7 +694,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── CONSTELACIÓN DE FEATURES ───────────────────────── */}
-      <section className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] py-20 md:py-28">
+      <section data-gtm-section="competidores" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] py-20 md:py-28">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-14 items-center">
           <Reveal>
             <div className="rounded-[30px] p-6 sm:p-8 md:p-10 max-w-xl" style={{ background: CREAM }}>
@@ -749,7 +756,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── VS ANALISTA HUMANO ─────────────────────────────── */}
-      <section className={`${PX} py-20 md:py-28`}>
+      <section data-gtm-section="inteligencia_enterprise" className={`${PX} py-20 md:py-28`}>
         <Reveal className="max-w-[820px] mx-auto text-center mb-14">
           <h2 className="mb-5 leading-[1.1]" style={{ ...newake, color: NAVY }}>
             <span className="block text-[clamp(1.875rem,1.375rem+2vw,3.125rem)]">Inteligencia de nivel enterprise.</span>
@@ -803,7 +810,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── CTA INTERMEDIO ──────────────────────────────────── */}
-      <section className="px-6 py-20 md:py-28">
+      <section data-gtm-section="cta_primer_reporte" className="px-6 py-20 md:py-28">
         <Reveal className="max-w-[940px] mx-auto rounded-[30px] text-center p-8 sm:p-10 md:p-16 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)]" style={{ background: CREAM }}>
           <h2 className={`${T.size50} mb-5 text-balance`} style={{ ...newake, color: NAVY }}>
             Genera tu primer reporte<br />en los próximos 5 minutos
@@ -825,7 +832,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── PRECIOS ─────────────────────────────────────────── */}
-      <section id="precios" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] py-20 md:py-28">
+      <section data-gtm-section="precios" id="precios" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] py-20 md:py-28">
         <Reveal className="max-w-[820px] mx-auto text-center mb-12">
           <h2 className={`${T.size50} mb-5 text-balance`} style={{ ...newake, color: NAVY }}>
             Elige con qué frecuencia quieres saber qué hace tu competencia
@@ -839,6 +846,7 @@ export default function Landing2Page() {
           <span className="text-sm font-semibold" style={{ opacity: anual ? 0.5 : 1, ...dmSans }}>Pago mensual</span>
           <button
             onClick={() => setAnual(a => !a)}
+            data-gtm="pricing_toggle" data-gtm-label={anual ? 'a_mensual' : 'a_anual'}
             className="relative w-14 h-7 rounded-full transition-colors flex-shrink-0"
             style={{ background: anual ? PURPLE : 'rgba(25,20,98,0.15)' }}
             aria-label="Alternar pago anual"
@@ -885,6 +893,7 @@ export default function Landing2Page() {
                   <div className="mt-auto pt-[0.5em]">
                     <Link
                       href="/register"
+                      data-gtm="cta_register_click" data-gtm-label={`plan_${plan.freq.toLowerCase()}_${anual ? 'anual' : 'mensual'}`}
                       className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-transform hover:scale-105"
                       style={{ background: NAVY, color: CREAM, ...dmSansUpper }}
                     >
@@ -904,7 +913,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── MÓDULOS ─────────────────────────────────────────── */}
-      <section id="modulos" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] pt-20 md:pt-28 pb-6">
+      <section data-gtm-section="modulos" id="modulos" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] pt-20 md:pt-28 pb-6">
         <Reveal className="max-w-2xl mx-auto text-center mb-14">
           <h2 className={`${T.size50} mb-5 text-balance`} style={{ ...newake, color: NAVY }}>
             Tu analista de inteligencia trabaja mientras duermes
@@ -920,7 +929,7 @@ export default function Landing2Page() {
           781 (fila 1, ancho 1779) y 730 | 190 | 730 (fila 2, ancho 1650).
           La columna central de 190 es el hueco por el que asoman las
           pestañas (112 c/u, se cruzan 34 en x pero a distinta altura). */}
-      <section className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] pb-24">
+      <section data-gtm-section="modulos_detalle" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] pb-24">
         {[
           { mods: [modules[0], modules[1]], max: 'max-w-[1400px]', cols: 'lg:grid-cols-[minmax(0,808fr)_minmax(0,190fr)_minmax(0,781fr)]', minH: undefined as string | undefined, gap: '' },
           { mods: [modules[2], modules[3]], max: 'max-w-[1298px]', cols: 'lg:grid-cols-[minmax(0,730fr)_minmax(0,190fr)_minmax(0,730fr)]', minH: '7em', gap: 'mt-14 lg:mt-20' },
@@ -966,7 +975,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── FAQ ─────────────────────────────────────────────── */}
-      <section className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] py-20 md:py-28">
+      <section data-gtm-section="faq" className="px-6 lg:px-[max(4vw,calc((100vw_-_1400px)/2))] py-20 md:py-28">
         <div className="max-w-[1520px] mx-auto grid lg:grid-cols-[771fr_621fr] gap-12">
           <div className="space-y-3 order-2 lg:order-1">
             {faqs.map((item, i) => {
@@ -976,6 +985,7 @@ export default function Landing2Page() {
                   <div className="rounded-[30px] shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] overflow-hidden" style={{ background: CREAM }}>
                     <button
                       onClick={() => setOpenFaq(open ? -1 : i)}
+                      data-gtm="faq_toggle" data-gtm-label={`${open ? 'cerrar' : 'abrir'}_${item.q.slice(0, 40)}`}
                       className="w-full flex items-center justify-between gap-4 sm:gap-6 text-left px-5 sm:px-6 md:px-8 py-4 sm:py-5"
                     >
                       <span className={T.size30} style={{ ...newake, color: NAVY }}>{item.q}</span>
@@ -1020,7 +1030,7 @@ export default function Landing2Page() {
       </section>
 
       {/* ── TESTIMONIOS (carrusel) + CONTACTO ──────────────── */}
-      <section id="casos" className={`${PX} py-20 md:py-28`}>
+      <section data-gtm-section="casos_contacto" id="casos" className={`${PX} py-20 md:py-28`}>
         <div className="max-w-[1400px] mx-auto grid lg:grid-cols-[738fr_185fr_700fr] gap-y-14 items-start">
           {/* carrusel de testimonios: tarjeta crema con cabecera morada y
               flechas A LOS COSTADOS, centradas en la tarjeta */}
@@ -1063,7 +1073,7 @@ export default function Landing2Page() {
                     {(() => {
                       const field: CSSProperties = { ...dmSans, background: WHITE, color: NAVY, fontSize: fpx(22, 16), height: fpx(48, 46), padding: `0 ${fpx(15, 16)}`, borderRadius: 9999, width: '100%', outline: 'none', border: 'none' }
                       return (
-                        <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: fpx(30, 14) }}>
+                        <div className="grid grid-cols-1 sm:grid-cols-2" data-gtm-form="contacto" style={{ gap: fpx(30, 14) }}>
                           <input value={contactName} onChange={e => setContactName(e.target.value)} placeholder="Nombre" style={field} />
                           <input value={contactPhone} onChange={e => setContactPhone(e.target.value)} placeholder="Teléfono" style={field} />
                           <input type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} placeholder="Correo" style={field} />
