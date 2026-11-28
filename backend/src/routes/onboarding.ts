@@ -248,7 +248,9 @@ router.post('/competitive', requireAuth, async (req: Request, res: Response) => 
           (!promo.expiresAt || new Date(promo.expiresAt) > new Date()) &&
           promo.redemptionCount < promo.maxRedemptions
 
-        if (valido) {
+        if (promo?.type === 'DISCOUNT') {
+          // Cupón de descuento: no se canjea aquí. Se queda pendiente y se aplica (y se cuenta) en el checkout de Stripe.
+        } else if (valido) {
           try {
             await prisma.$transaction(async (tx) => {
               const updated = await (tx as any).promoCode.updateMany({

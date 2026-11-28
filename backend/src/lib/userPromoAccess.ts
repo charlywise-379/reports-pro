@@ -5,7 +5,8 @@ export function summarizePromoAccess(redemptions: { type?: string | null }[]): {
   hasFullAccessPromo: boolean
 } {
   return {
-    hasPromoAccess: redemptions.length > 0,
+    // Un cupón de descuento solo rebaja el cobro: no concede acceso promocional.
+    hasPromoAccess: redemptions.some(r => r.type !== 'DISCOUNT'),
     hasFullAccessPromo: redemptions.some(r => r.type === 'FULL_ACCESS_NO_TRIAL'),
   }
 }

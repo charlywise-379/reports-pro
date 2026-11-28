@@ -9,6 +9,8 @@ import { sendFirstPaymentSubscribe } from '../lib/metaSubscribe'
 import { getSecret } from '../lib/config'
 import { resolveCheckoutProjectId } from '../lib/checkoutProject'
 import { summarizePromoAccess } from '../lib/userPromoAccess'
+import { evaluateDiscountCoupon, discountCheckoutParams } from '../lib/discountCoupon'
+import { redeemDiscountCoupon } from '../lib/redeemDiscount'
 import { reportQueue } from '../lib/queue'
 import { hasConfiguredSetup } from '../lib/scheduleEligibility'
 import { enqueueFirstPaidReport } from '../lib/firstPaidReport'
@@ -108,22 +110,52 @@ router.post('/create-checkout-session', async (req: Request, res: Response) => {
     })
     const { hasFullAccessPromo } = summarizePromoAccess(redemptions.map((r: any) => ({ type: r.promoCode?.type })))
 
+    // ── Cupón de descuento pendiente (se capturó en /register) ──────────────────────────────
+    let discountPromo: any = null
+    let discountParams: ReturnType<typeof discountCheckoutParams> | null = null
+    const pendingCode = typeof requestingUser?.pendingPromoCode === 'string' ? requestingUser.pendingPromoCode.trim().toUpperCase() : ''
+    if (pendingCode) {
+      const promo = await (prisma as any).promoCode.findUnique({ where: { code: pendingCode } })
+      if (promo?.type === 'DISCOUNT') {
+        const priorPaid = await (prisma.subscription as any).findFirst({ where: { userId, stripeSubscriptionId: { not: null } }, select: { id: true } })
+        const check = evaluateDiscountCoupon(promo, {
+          planKey: String(planKey || ''),
+          billingCycle: String(billingCycle || 'monthly'),
+          isReturningCustomer: !!priorPaid || redemptions.some((r: any) => r.promoCode?.type === 'DISCOUNT'),
+        })
+        if (check.ok) {
+          discountPromo = promo
+          discountParams = discountCheckoutParams(promo, { yaUsoTrial, skipTrial: !!skipTrial, hasFullAccessPromo })
+        } else if (check.reason === 'plan_not_allowed' || check.reason === 'cycle_not_allowed') {
+          // Corregible por la persona (elegir otro plan o ciclo): se avisa en vez de cobrar sin descuento.
+          return res.status(400).json({ error: check.message, couponNotApplied: check.reason })
+        } else {
+          // Vencido, agotado, inactivo o para clientes nuevos: ya no sirve; se continúa sin descuento y se limpia.
+          console.log(`[Checkout] Cupón ${pendingCode} no aplicado: ${check.reason}`)
+          await prisma.user.updateMany({ where: { id: userId, pendingPromoCode: pendingCode }, data: { pendingPromoCode: null } })
+        }
+      }
+    }
+    const trialDays = discountParams ? discountParams.trialDays : (yaUsoTrial || skipTrial || hasFullAccessPromo ? undefined : 7)
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
       mode: 'subscription',
+      ...(discountParams ? { discounts: discountParams.discounts } : {}),
       subscription_data: {
-        ...(yaUsoTrial || skipTrial || hasFullAccessPromo ? {} : { trial_period_days: 7 }),
+        ...(trialDays ? { trial_period_days: trialDays } : {}),
         // meta_*: cookies del píxel, IP y navegador del checkout, para el evento Subscribe del servidor (metaSubscribe.ts).
         metadata: {
           userId, projectId: project.id, billingCycle: billingCycle || 'monthly',
+          ...(discountPromo ? { promoCodeId: discountPromo.id } : {}),
           ...sanitizeBrowserContext({ fbp: req.body.metaFbp, fbc: req.body.metaFbc, ip: req.ip, ua: req.headers['user-agent'] }),
         }
       },
       success_url: `${FRONTEND_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${FRONTEND_URL}/checkout/cancel`,
-      metadata: { userId, projectId: project.id }
+      metadata: { userId, projectId: project.id, ...(discountPromo ? { promoCodeId: discountPromo.id } : {}) }
     })
 
     res.json({ url: session.url })
@@ -198,6 +230,15 @@ router.post('/webhook', async (req: Request, res: Response) => {
           where: { id: projectId },
           data: { status: localStatus === 'ACTIVE' ? 'ACTIVE' : 'TRIAL' }
         })
+        // Cupón de descuento aplicado en este checkout: se registra el canje (idempotente ante reintentos del webhook).
+        if (session.metadata?.promoCodeId) {
+          try {
+            const r = await redeemDiscountCoupon(prisma, { promoCodeId: session.metadata.promoCodeId, userId, projectId })
+            console.log(`[Checkout] Canje del cupón ${session.metadata.promoCodeId}: ${r}`)
+          } catch (e: any) {
+            console.error('[Checkout] No se pudo registrar el canje del cupón:', e.message)
+          }
+        }
         await triggerFirstPaidReport(projectId, userId, sub.status)
         break
       }

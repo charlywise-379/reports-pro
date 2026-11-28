@@ -51,6 +51,7 @@ enum SubscriptionStatus {
 enum PromoCodeType {
   STANDARD
   FULL_ACCESS_NO_TRIAL
+  DISCOUNT
 }
 
 enum AccountType {
@@ -352,6 +353,13 @@ model PromoCode {
   expiresAt        DateTime?
   createdAt        DateTime  @default(now())
   type             PromoCodeType @default(STANDARD)
+  // ── Solo type = DISCOUNT: descuento en el primer cobro (cupón de Stripe, duration 'once') ──
+  percentOff       Int?
+  keepTrial        Boolean       @default(true)   // true: conserva los 7 días de prueba y el descuento cae en el 1er cobro real
+  allowedPlans     String[]      @default([])     // vacío = todos (monthly, biweekly, weekly, daily)
+  allowedCycles    String[]      @default([])     // vacío = todos (monthly, annual)
+  firstTimeOnly    Boolean       @default(true)   // solo cuentas sin suscripción de pago ni cupón de descuento previo
+  stripeCouponId   String?
   redemptions      PromoCodeRedemption[]
 
   @@map("promo_codes")

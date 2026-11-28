@@ -1,6 +1,8 @@
 import { Router, Request, Response } from 'express'
 import { prisma } from '../../lib/prisma'
 import { requireAdmin } from '../../middleware/requireAdmin'
+import { stripe } from '../../lib/stripe'
+import { validateDiscountConfig } from '../../lib/discountCoupon'
 
 const router = Router()
 
@@ -33,6 +35,11 @@ router.get('/', requireAdmin, async (req: Request, res: Response) => {
         redemptionCount: c.redemptionCount,
         active: c.active,
         expiresAt: c.expiresAt,
+        percentOff: c.percentOff,
+        keepTrial: c.keepTrial,
+        allowedPlans: c.allowedPlans,
+        allowedCycles: c.allowedCycles,
+        firstTimeOnly: c.firstTimeOnly,
         createdAt: c.createdAt,
         createdByAdminName: c.createdByAdmin?.fullName || c.createdByAdmin?.email || 'N/A',
       })),
@@ -46,30 +53,55 @@ router.get('/', requireAdmin, async (req: Request, res: Response) => {
 router.post('/', requireAdmin, async (req: Request, res: Response) => {
   try {
     const { code, trialDays, maxRedemptions, expiresAt, type } = req.body
-    const finalType = type === 'FULL_ACCESS_NO_TRIAL' ? 'FULL_ACCESS_NO_TRIAL' : 'STANDARD'
+    const finalType = type === 'FULL_ACCESS_NO_TRIAL' || type === 'DISCOUNT' ? type : 'STANDARD'
+
+    // Cupón de descuento: se valida la configuración y se crea el cupón en Stripe (50 % del primer cobro, 'once').
+    let discount: ReturnType<typeof validateDiscountConfig> | null = null
+    if (finalType === 'DISCOUNT') {
+      discount = validateDiscountConfig(req.body)
+      if (!discount.ok) return res.status(400).json({ error: discount.error })
+      if (expiresAt && Number.isNaN(new Date(expiresAt).getTime())) return res.status(400).json({ error: 'Fecha de vencimiento no válida' })
+    }
 
     const wasProvided = typeof code === 'string' && code.trim().length > 0
     let finalCode = wasProvided ? code.trim().toUpperCase() : generateCode()
+    const finalMax = Number(maxRedemptions) || 1
 
     let created: any = null
+    let stripeCouponId: string | null = null
     for (let attempt = 0; attempt < 3 && !created; attempt++) {
       try {
+        if (discount && discount.ok && !stripeCouponId) {
+          const coupon = await stripe.coupons.create({
+            name: `Cupón ${finalCode}`.slice(0, 40),
+            percent_off: discount.value.percentOff,
+            duration: 'once',
+            max_redemptions: finalMax,
+            ...(expiresAt ? { redeem_by: Math.floor(new Date(expiresAt).getTime() / 1000) } : {}),
+            metadata: { promoCode: finalCode },
+          })
+          stripeCouponId = coupon.id
+        }
         created = await (prisma as any).promoCode.create({
           data: {
             code: finalCode,
             createdByAdminId: req.adminId!,
             trialDays: Number(trialDays) || 7,
-            maxRedemptions: Number(maxRedemptions) || 1,
+            maxRedemptions: finalMax,
             expiresAt: expiresAt ? new Date(expiresAt) : null,
             type: finalType,
+            ...(discount && discount.ok ? { ...discount.value, stripeCouponId } : {}),
           },
         })
       } catch (e: any) {
         if (e.code === 'P2002' && !wasProvided) {
           // Colision de codigo autogenerado — reintentar con uno nuevo
           finalCode = generateCode()
+          if (stripeCouponId) { await stripe.coupons.del(stripeCouponId).catch(() => {}); stripeCouponId = null }
           continue
         }
+        // El cupón de Stripe no debe quedar huérfano si no se pudo guardar el código.
+        if (stripeCouponId) await stripe.coupons.del(stripeCouponId).catch(() => {})
         throw e
       }
     }
@@ -77,7 +109,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response) => {
     if (!created) return res.status(409).json({ error: 'No se pudo generar un codigo unico, intenta de nuevo' })
 
     await prisma.auditLog.create({
-      data: { userId: req.adminId!, event: 'admin_create_promo_code', metadata: { promoCodeId: created.id, code: created.code, maxRedemptions: created.maxRedemptions, type: created.type } },
+      data: { userId: req.adminId!, event: 'admin_create_promo_code', metadata: { promoCodeId: created.id, code: created.code, maxRedemptions: created.maxRedemptions, type: created.type, ...(discount && discount.ok ? { percentOff: discount.value.percentOff, stripeCouponId } : {}) } },
     })
 
     res.status(201).json({ success: true, code: created })
