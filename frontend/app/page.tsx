@@ -528,7 +528,7 @@ export default function Landing2Page() {
           <Link href="/" className="flex items-center shrink-0">
             <Image src="/landing-2/logo-full-dark.png" alt="Omni Reports" width={165} height={35} className="h-8 md:h-9 w-auto" priority />
           </Link>
-          <nav className={`hidden lg:flex items-center gap-[clamp(1.25rem,2vw,2.5rem)] ${T.nav}`} style={newake}>
+          <nav className="hidden lg:flex items-center gap-[clamp(1.25rem,2vw,2.25rem)] text-[clamp(0.8125rem,0.6rem+0.45vw,0.9375rem)] tracking-wide" style={dmSansUpper}>
             {navLinks.map(l => (
               <a key={l.href} href={l.href} className="hover:opacity-60 transition-opacity whitespace-nowrap" style={{ color: BLACK }}>
                 {l.label}
@@ -561,9 +561,9 @@ export default function Landing2Page() {
           </button>
         </div>
         {mobileOpen && (
-          <div className="md:hidden px-6 pb-6 flex flex-col gap-4 border-t border-black/5" style={newake}>
+          <div className="md:hidden px-6 pb-6 flex flex-col gap-4 border-t border-black/5" style={dmSansUpper}>
             {navLinks.map(l => (
-              <a key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="text-base">{l.label}</a>
+              <a key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="text-sm tracking-wide pt-4">{l.label}</a>
             ))}
             <Link href="/login" className="rounded-full px-5 py-3 text-sm text-center" style={{ background: PURPLE, color: NAVY, ...dmSansUpper }}>Iniciar sesión</Link>
             <Link href="/register" className="rounded-full px-5 py-3 text-sm text-center" style={ctaStyle}>{OFFER_CTA}</Link>
@@ -617,22 +617,14 @@ export default function Landing2Page() {
             casi toca el borde derecho) */}
         <Reveal delay={150} className="relative left-1/2 -translate-x-1/2 w-screen mt-16 md:mt-20 h-[220px] sm:h-[260px] sm:h-[380px] md:h-[500px]">
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[45.3%] aspect-[870/660] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] z-20">
-            {/* recorte ampliado de la columna de insights: la imagen completa es muy ancha y a este tamaño el texto no se leía */}
-            <Image
-              src="/landing-2/reporte-01.png"
-              alt="Ejemplo de reporte de inteligencia competitiva: tres insights críticos con precios, tecnología y expansión de competidores"
-              width={2868}
-              height={1142}
-              sizes="(min-width: 1024px) 2000px, 1100px"
-              className="absolute max-w-none"
-              style={{ width: '300%', height: 'auto', left: 0, top: '-29.5%' }}
-            />
+            {/* recorte ampliado de la portada del reporte actual (anillos, acciones y ranking), legible a este tamaño */}
+            <Image src="/landing-2/reporte-v2-centro.jpg" alt="Portada del reporte de inteligencia competitiva de Omni Reports: puntajes, acciones inmediatas y ranking de amenaza" fill sizes="(min-width: 1024px) 45vw, 90vw" unoptimized className="object-cover" />
           </div>
           <div className="absolute left-[-6%] top-1/2 -translate-y-1/2 w-[37.5%] aspect-[720/546] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] z-10 hidden sm:block">
-            <Image src="/landing-2/reporte-02.png" alt="Dashboard Omni Reports" fill sizes="37vw" className="object-cover" />
+            <Image src="/landing-2/reporte-v2-izq.jpg" alt="Página Termómetro del Mercado del reporte de Omni Reports" fill sizes="37vw" unoptimized className="object-cover" />
           </div>
           <div className="absolute right-[-1.8%] top-1/2 -translate-y-1/2 w-[37.5%] aspect-[720/546] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] z-10 hidden sm:block">
-            <Image src="/landing-2/reporte-03.png" alt="Reporte ejecutivo Omni Reports" fill sizes="37vw" className="object-cover" />
+            <Image src="/landing-2/reporte-v2-der.jpg" alt="Página Riesgos del reporte de Omni Reports" fill sizes="37vw" unoptimized className="object-cover" />
           </div>
         </Reveal>
       </section>
