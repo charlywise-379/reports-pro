@@ -93,7 +93,7 @@ function ConcaveFillet({
 // unitless (ratio), que escala junto con el tamaño automáticamente.
 const T = {
   // Titular del hero en minúsculas/mayúsculas (no solo mayúsculas) y más chico en celular
-  h1: 'text-[clamp(1.75rem,1rem+3.6vw,3.75rem)] leading-[1.1]',
+  h1: 'text-[clamp(1.75rem,1rem+3.8vw,4.25rem)] leading-[1.1]',
   size50: 'text-[clamp(1.875rem,1.375rem+2vw,3.125rem)] leading-[1.1]',
   size35: 'text-[clamp(1.375rem,1.05rem+1.3vw,2.188rem)] leading-[1.1]',
   size40: 'text-[clamp(1.625rem,1.275rem+1.4vw,2.5rem)] leading-[1.1]',
@@ -584,53 +584,32 @@ export default function Landing2Page() {
           <Image src="/landing-2/bg-hexa.png" alt="" fill sizes="30vw" className="object-contain" />
         </div>
 
-        {/* Texto y muestra del reporte lado a lado en escritorio. Sin <Reveal>:
-            el titular y el botón son HTML visible desde el primer render
+        {/* Layout original (texto centrado y reportes debajo). Sin <Reveal> en el
+            texto: el titular y el botón son HTML visible desde el primer render
             (antes tardaban ~3 s en aparecer por la animación). */}
-        <div className="relative max-w-[1320px] mx-auto grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-10 lg:gap-14 items-center">
-          <div className="text-center lg:text-left">
-            <p className="text-xs sm:text-sm mb-4" style={{ color: BLACK, ...dmSansUpper }}>
-              Inteligencia de Mercados&nbsp;&nbsp;|&nbsp;&nbsp;Automatización AI&nbsp;&nbsp;|&nbsp;&nbsp;Reportes en tiempo real
-            </p>
-            <h1 className={`${T.h1} mb-6 text-balance`} style={{ ...newake, textTransform: 'none', color: NAVY }}>
-              Entérate de lo que hizo tu competencia esta semana, antes que tu cliente.
-            </h1>
-            <p className="text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8" style={{ color: BLACK, ...dmSans }}>
-              Analiza automáticamente a tus competidores — precios, contrataciones, campañas, patentes y más.{' '}
-              En español. Sin analistas. Sin dashboards. En tu inbox diario, semanal o mensual.
-            </p>
-            <div className="flex justify-center lg:justify-start mb-5">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2.5 rounded-full px-7 sm:px-9 py-4 text-sm sm:text-base tracking-wide transition-transform hover:scale-105 shadow-[0_8px_24px_-8px_rgba(83,74,183,0.55)] text-center"
-                style={ctaStyle}
-              >
-                {OFFER_CTA}
-                <ArrowIcon size={20} />
-              </Link>
-            </div>
-            <p className="text-xs sm:text-sm" style={{ color: BLACK, ...dmSansUpper }}>Sin cargo hoy · Tu primer reporte llega en minutos · Cancela cuando quieras</p>
+        <div className="relative max-w-4xl mx-auto">
+          <p className="text-sm sm:text-base mb-4" style={{ color: BLACK, ...dmSansUpper }}>
+            Inteligencia de Mercados&nbsp;&nbsp;|&nbsp;&nbsp;Automatización AI&nbsp;&nbsp;|&nbsp;&nbsp;Reportes en tiempo real
+          </p>
+          <h1 className={`${T.h1} mb-7 text-balance`} style={{ ...newake, textTransform: 'none', color: NAVY }}>
+            Entérate de lo que hizo tu competencia esta semana, antes que tu cliente.
+          </h1>
+          <p className="text-base md:text-xl leading-relaxed max-w-2xl lg:max-w-3xl mx-auto mb-8" style={{ color: BLACK, ...dmSans }}>
+            Analiza automáticamente a tus competidores — precios, contrataciones, campañas, patentes y más.{' '}
+            <br className="hidden md:block" />
+            En español. Sin analistas. Sin dashboards. En tu inbox diario, semanal o mensual.
+          </p>
+          <div className="flex justify-center mb-6">
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2.5 rounded-full px-6 sm:px-8 py-3.5 sm:py-4 text-xs sm:text-sm md:text-base tracking-wide transition-transform hover:scale-105 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] text-center"
+              style={ctaStyle}
+            >
+              {OFFER_CTA}
+              <ArrowIcon size={20} />
+            </Link>
           </div>
-
-          {/* Muestra legible del reporte: recorte ampliado de la columna de
-              insights del reporte de ejemplo (la imagen completa es muy ancha
-              y a este tamaño el texto no se leería). */}
-          <div className="relative w-full max-w-[640px] mx-auto aspect-[4/3] overflow-hidden rounded-2xl md:rounded-3xl bg-[#14122E] shadow-[0_0_40px_-10px_rgba(25,20,98,0.35)]">
-            <Image
-              src="/landing-2/reporte-01.png"
-              alt="Ejemplo de reporte de inteligencia competitiva: tres insights críticos con precios, tecnología y expansión de competidores"
-              width={2868}
-              height={1142}
-              sizes="(min-width: 1024px) 2000px, 1100px"
-              loading="eager"
-              fetchPriority="high"
-              className="absolute max-w-none"
-              style={{ width: '300%', height: 'auto', left: 0, top: '-29.5%' }}
-            />
-            <span className="absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] sm:text-xs bg-white/90" style={{ color: NAVY, ...dmSansUpper }}>
-              Ejemplo de reporte
-            </span>
-          </div>
+          <p className="text-xs sm:text-sm md:text-base" style={{ color: BLACK, ...dmSansUpper }}>Sin cargo hoy · Tu primer reporte llega en minutos · Cancela cuando quieras</p>
         </div>
 
         {/* Regla G: sin rotación, sangrado casi edge-to-edge del viewport
@@ -638,7 +617,16 @@ export default function Landing2Page() {
             casi toca el borde derecho) */}
         <Reveal delay={150} className="relative left-1/2 -translate-x-1/2 w-screen mt-16 md:mt-20 h-[220px] sm:h-[260px] sm:h-[380px] md:h-[500px]">
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[45.3%] aspect-[870/660] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] z-20">
-            <Image src="/landing-2/reporte-01.png" alt="Reporte de inteligencia competitiva Omni Reports" fill sizes="45vw" className="object-cover" />
+            {/* recorte ampliado de la columna de insights: la imagen completa es muy ancha y a este tamaño el texto no se leía */}
+            <Image
+              src="/landing-2/reporte-01.png"
+              alt="Ejemplo de reporte de inteligencia competitiva: tres insights críticos con precios, tecnología y expansión de competidores"
+              width={2868}
+              height={1142}
+              sizes="(min-width: 1024px) 2000px, 1100px"
+              className="absolute max-w-none"
+              style={{ width: '300%', height: 'auto', left: 0, top: '-29.5%' }}
+            />
           </div>
           <div className="absolute left-[-6%] top-1/2 -translate-y-1/2 w-[37.5%] aspect-[720/546] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] z-10 hidden sm:block">
             <Image src="/landing-2/reporte-02.png" alt="Dashboard Omni Reports" fill sizes="37vw" className="object-cover" />
