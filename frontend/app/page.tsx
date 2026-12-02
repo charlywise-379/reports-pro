@@ -29,6 +29,21 @@ const dmSans = { fontFamily: 'var(--font-dm-sans)' }
 // no 400 (regular) como el copy de párrafo.
 const dmSansUpper = { fontFamily: 'var(--font-dm-sans)', textTransform: 'uppercase' as const, fontWeight: 500 }
 
+// Una sola oferta y un solo botón en toda la landing: "Prueba gratis 7 días".
+// Morado oscuro con texto blanco (contraste ~7:1, legible también en celular).
+const PURPLE_DEEP = '#534AB7'
+const OFFER_CTA = 'Prueba gratis 7 días'
+const PLAN_OFFER = 'Prueba gratis 7 días.'
+const ctaStyle = { background: PURPLE_DEEP, color: WHITE, ...dmSansUpper }
+
+function ArrowIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  )
+}
+
 function withAlpha(hex: string, alpha: number) {
   const n = parseInt(hex.slice(1), 16)
   const r = (n >> 16) & 255
@@ -77,7 +92,8 @@ function ConcaveFillet({
 // ancho de viewport, sin saltos de breakpoint. Todas usan leading
 // unitless (ratio), que escala junto con el tamaño automáticamente.
 const T = {
-  h1: 'text-[clamp(3.5rem,1.5rem+3.6vw,5.625rem)] leading-[1.1]',
+  // Titular del hero en minúsculas/mayúsculas (no solo mayúsculas) y más chico en celular
+  h1: 'text-[clamp(1.75rem,1rem+3.6vw,3.75rem)] leading-[1.1]',
   size50: 'text-[clamp(1.875rem,1.375rem+2vw,3.125rem)] leading-[1.1]',
   size35: 'text-[clamp(1.375rem,1.05rem+1.3vw,2.188rem)] leading-[1.1]',
   size40: 'text-[clamp(1.625rem,1.275rem+1.4vw,2.5rem)] leading-[1.1]',
@@ -139,7 +155,7 @@ const faqs = [
     q: '1 - ¿Qué es Omni Reports y cómo funciona?',
     a: 'Es una plataforma de inteligencia competitiva que usa IA (motor Claude Sonnet) para escanear webs, redes, medios y fuentes regulatorias de tu industria. Genera reportes ejecutivos automatizados que llegan a tu email o WhatsApp, sin que tu equipo tenga que armarlos manualmente.',
   },
-  { q: '2 - ¿Necesito tarjeta de crédito para empezar?', a: 'No. Tu primer reporte es completamente gratis y sin tarjeta. Solo la necesitas si decides continuar después de ver el resultado.' },
+  { q: '2 - ¿Necesito tarjeta de crédito para empezar?', a: 'No para crear tu cuenta ni para configurar tu empresa. Para activar tu prueba de 7 días te pedimos una tarjeta, pero no se hace ningún cargo hoy y puedes cancelar cuando quieras, sin preguntas.' },
   { q: '3 - ¿Qué módulos de inteligencia ofrecen?', a: 'Inteligencia Competitiva Sectorial está disponible hoy. Radar de Ciberseguridad, Salud Corporativa para RRHH y Perfil Clave Ejecutivo llegan próximamente.' },
   { q: '4 - ¿Cuánto cuesta el servicio?', a: 'Desde $49 USD/mes en pago mensual (o desde $39.20 USD/mes con el plan anual, que incluye 20% de descuento), según la frecuencia que elijas: mensual, quincenal, semanal o diario. Todos los planes incluyen el mismo nivel de profundidad de análisis.' },
   { q: '5 - ¿Cuánto tarda en llegar mi primer reporte?', a: 'Minutos. En cuanto configuras tu empresa y tus competidores, el motor empieza a escanear y tu primer reporte llega a tu correo antes de que termines tu café.' },
@@ -189,10 +205,10 @@ const modules = [
 ]
 
 const plans = [
-  { freq: 'mensual', price: 49, desc: 'Tu primer reporte es gratis.  Cancelas en 2 clics.\nSin llamadas, sin formularios.', badge: '1 reporte al mes', featured: true },
-  { freq: 'Quincenal', price: 79, desc: 'Tu primer reporte es gratis.  \nCancelas en 2 clics.\nSin llamadas, sin formularios.', badge: 'Cada 15 días', featured: false },
-  { freq: 'Semanal', price: 99, desc: 'Tu primer reporte es gratis.  \nCancelas en 2 clics.\nSin llamadas, sin formularios.', badge: 'Cada semana', featured: false },
-  { freq: 'Diario', price: 149, desc: 'Tu primer reporte es gratis.  \nCancelas en 2 clics.\nSin llamadas, sin formularios.', badge: 'Cada día hábil', featured: false },
+  { freq: 'mensual', price: 49, desc: `${PLAN_OFFER}  Cancelas en 2 clics.\nSin llamadas, sin formularios.`, badge: '1 reporte al mes', featured: true },
+  { freq: 'Quincenal', price: 79, desc: `${PLAN_OFFER}  \nCancelas en 2 clics.\nSin llamadas, sin formularios.`, badge: 'Cada 15 días', featured: false },
+  { freq: 'Semanal', price: 99, desc: `${PLAN_OFFER}  \nCancelas en 2 clics.\nSin llamadas, sin formularios.`, badge: 'Cada semana', featured: false },
+  { freq: 'Diario', price: 149, desc: `${PLAN_OFFER}  \nCancelas en 2 clics.\nSin llamadas, sin formularios.`, badge: 'Cada día hábil', featured: false },
 ]
 
 // Regla F (carrusel): botón circular morado con flecha, apuntando en la
@@ -531,9 +547,9 @@ export default function Landing2Page() {
             <Link
               href="/register"
               className="rounded-full px-5 py-2.5 text-sm text-center leading-tight whitespace-nowrap shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] transition-transform hover:scale-105"
-              style={{ background: CREAM, color: NAVY, ...dmSansUpper }}
+              style={ctaStyle}
             >
-              Prueba Gratis<br />7 días
+              {OFFER_CTA}
             </Link>
           </div>
           <button className="md:hidden" onClick={() => setMobileOpen(o => !o)} aria-label="Menú">
@@ -550,7 +566,7 @@ export default function Landing2Page() {
               <a key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="text-base">{l.label}</a>
             ))}
             <Link href="/login" className="rounded-full px-5 py-3 text-sm text-center" style={{ background: PURPLE, color: NAVY, ...dmSansUpper }}>Iniciar sesión</Link>
-            <Link href="/register" className="rounded-full px-5 py-3 text-sm text-center border" style={{ borderColor: NAVY, ...dmSansUpper }}>Prueba Gratis 7 días</Link>
+            <Link href="/register" className="rounded-full px-5 py-3 text-sm text-center" style={ctaStyle}>{OFFER_CTA}</Link>
           </div>
         )}
       </header>
@@ -568,30 +584,54 @@ export default function Landing2Page() {
           <Image src="/landing-2/bg-hexa.png" alt="" fill sizes="30vw" className="object-contain" />
         </div>
 
-        <Reveal className="relative max-w-4xl mx-auto">
-          <p className="text-sm sm:text-base mb-4" style={{ color: BLACK, ...dmSansUpper }}>
-            Inteligencia de Mercados&nbsp;&nbsp;|&nbsp;&nbsp;Automatización AI&nbsp;&nbsp;|&nbsp;&nbsp;Reportes en tiempo real
-          </p>
-          <h1 className={`${T.h1} mb-7 text-balance`} style={{ ...newake, color: NAVY }}>
-            Inteligencia competitiva que tu empresa necesita.
-          </h1>
-          <p className="text-base md:text-xl leading-relaxed max-w-2xl lg:max-w-3xl mx-auto mb-8" style={{ color: BLACK, ...dmSans }}>
-            Analiza automáticamente a tus competidores — precios, contrataciones, campañas, patentes y más.{' '}
-            <br className="hidden md:block" />
-            En español. Sin analistas. Sin dashboards. En tu inbox diario, semanal o mensual.
-          </p>
-          <div className="flex justify-center mb-6">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2.5 rounded-full px-6 sm:px-8 py-3.5 sm:py-4 text-xs sm:text-sm md:text-base tracking-wide transition-transform hover:scale-105 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)] text-center"
-              style={{ background: PURPLE, color: CREAM, ...dmSansUpper }}
-            >
-              Generar mi primer reporte gratis
-              <Image src="/landing-2/icon-arrow-blue.png" alt="" width={20} height={20} className="flex-shrink-0" />
-            </Link>
+        {/* Texto y muestra del reporte lado a lado en escritorio. Sin <Reveal>:
+            el titular y el botón son HTML visible desde el primer render
+            (antes tardaban ~3 s en aparecer por la animación). */}
+        <div className="relative max-w-[1320px] mx-auto grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-10 lg:gap-14 items-center">
+          <div className="text-center lg:text-left">
+            <p className="text-xs sm:text-sm mb-4" style={{ color: BLACK, ...dmSansUpper }}>
+              Inteligencia de Mercados&nbsp;&nbsp;|&nbsp;&nbsp;Automatización AI&nbsp;&nbsp;|&nbsp;&nbsp;Reportes en tiempo real
+            </p>
+            <h1 className={`${T.h1} mb-6 text-balance`} style={{ ...newake, textTransform: 'none', color: NAVY }}>
+              Entérate de lo que hizo tu competencia esta semana, antes que tu cliente.
+            </h1>
+            <p className="text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8" style={{ color: BLACK, ...dmSans }}>
+              Analiza automáticamente a tus competidores — precios, contrataciones, campañas, patentes y más.{' '}
+              En español. Sin analistas. Sin dashboards. En tu inbox diario, semanal o mensual.
+            </p>
+            <div className="flex justify-center lg:justify-start mb-5">
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2.5 rounded-full px-7 sm:px-9 py-4 text-sm sm:text-base tracking-wide transition-transform hover:scale-105 shadow-[0_8px_24px_-8px_rgba(83,74,183,0.55)] text-center"
+                style={ctaStyle}
+              >
+                {OFFER_CTA}
+                <ArrowIcon size={20} />
+              </Link>
+            </div>
+            <p className="text-xs sm:text-sm" style={{ color: BLACK, ...dmSansUpper }}>Sin cargo hoy · Tu primer reporte llega en minutos · Cancela cuando quieras</p>
           </div>
-          <p className="text-xs sm:text-sm md:text-base" style={{ color: BLACK, ...dmSansUpper }}>Tu primer reporte llega en minutos · Cancela cuando quieras</p>
-        </Reveal>
+
+          {/* Muestra legible del reporte: recorte ampliado de la columna de
+              insights del reporte de ejemplo (la imagen completa es muy ancha
+              y a este tamaño el texto no se leería). */}
+          <div className="relative w-full max-w-[640px] mx-auto aspect-[4/3] overflow-hidden rounded-2xl md:rounded-3xl bg-[#14122E] shadow-[0_0_40px_-10px_rgba(25,20,98,0.35)]">
+            <Image
+              src="/landing-2/reporte-01.png"
+              alt="Ejemplo de reporte de inteligencia competitiva: tres insights críticos con precios, tecnología y expansión de competidores"
+              width={2868}
+              height={1142}
+              sizes="(min-width: 1024px) 2000px, 1100px"
+              loading="eager"
+              fetchPriority="high"
+              className="absolute max-w-none"
+              style={{ width: '300%', height: 'auto', left: 0, top: '-29.5%' }}
+            />
+            <span className="absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] sm:text-xs bg-white/90" style={{ color: NAVY, ...dmSansUpper }}>
+              Ejemplo de reporte
+            </span>
+          </div>
+        </div>
 
         {/* Regla G: sin rotación, sangrado casi edge-to-edge del viewport
             (reporte-02 arranca fuera del canvas por la izquierda, reporte-03
@@ -704,10 +744,10 @@ export default function Landing2Page() {
               </p>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm text-white transition-transform hover:scale-105 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)]"
-                style={{ background: PURPLE, ...dmSansUpper }}
+                className="inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm transition-transform hover:scale-105 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)]"
+                style={ctaStyle}
               >
-                crear cuenta <Image src="/landing-2/icon-arrow-blue.png" alt="" width={16} height={16} />
+                {OFFER_CTA} <ArrowIcon size={16} />
               </Link>
             </div>
           </Reveal>
@@ -774,7 +814,7 @@ export default function Landing2Page() {
               <div className="relative" style={{ background: CREAM, borderRadius: `${fpx(30, 20)} ${fpx(30, 20)} 0 ${fpx(30, 20)}`, padding: `${fpx(28, 22)} ${fpx(30, 22)} ${fpx(40, 26)}` }}>
                 <h3 style={{ ...newake, color: NAVY, fontSize: fpx(50, 30), lineHeight: 1, marginBottom: fpx(34, 20) }}>OMNIREPORTS</h3>
                 <ul className="flex flex-col" style={{ color: NAVY, ...dmSans, fontSize: fpx(22, 16), lineHeight: 1.318, gap: fpx(11, 8) }}>
-                  {['Monitorea 24/7 sin interrupciones', 'Reporte listo en menos de 24 horas', 'No tiene vacaciones, nunca falla', 'Cubre web, redes, medios, patentes, regulaciones', 'Análisis consistente, estructurado y accionable', 'Sin contratos, sin sorpresas, cancela cuando quieras'].map(line => (
+                  {['Monitorea 24/7 sin interrupciones', 'Reporte listo en minutos', 'No tiene vacaciones, nunca falla', 'Cubre web, redes, medios, patentes, regulaciones', 'Análisis consistente, estructurado y accionable', 'Sin contratos, sin sorpresas, cancela cuando quieras'].map(line => (
                     <li key={line} className="flex gap-[0.4em]"><span className="font-bold" aria-hidden>✓</span>{line}</li>
                   ))}
                 </ul>
@@ -813,20 +853,20 @@ export default function Landing2Page() {
       <section data-gtm-section="cta_primer_reporte" className="px-6 py-20 md:py-28">
         <Reveal className="max-w-[940px] mx-auto rounded-[30px] text-center p-8 sm:p-10 md:p-16 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)]" style={{ background: CREAM }}>
           <h2 className={`${T.size50} mb-5 text-balance`} style={{ ...newake, color: NAVY }}>
-            Genera tu primer reporte<br />en los próximos 5 minutos
+            Genera tu primer reporte<br />en minutos
           </h2>
           <p className="text-base md:text-lg mb-3" style={{ color: BLACK, ...dmSans }}>
             Regístrate ahora, configura tu empresa y recibe tu primer reporte de inteligencia AI antes de que termines tu café.
           </p>
           <p className="text-sm md:text-base mb-8" style={{ color: BLACK, ...dmSans }}>
-            Tu primer reporte gratis | Tu eliges la recurrencia | Cancela con un clic
+            Prueba gratis 7 días | Tú eliges la recurrencia | Cancela con un clic
           </p>
           <Link
             href="/register"
-            className="inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm text-white transition-transform hover:scale-105 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)]"
-            style={{ background: PURPLE, ...dmSansUpper }}
+            className="inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm transition-transform hover:scale-105 shadow-[0_0_30px_-10px_rgba(0,0,0,0.15)]"
+            style={ctaStyle}
           >
-            quiero unirme <Image src="/landing-2/icon-arrow-blue.png" alt="" width={16} height={16} />
+            {OFFER_CTA} <ArrowIcon size={16} />
           </Link>
         </Reveal>
       </section>
@@ -868,7 +908,7 @@ export default function Landing2Page() {
           {plans.map((plan, i) => {
             const precioFinal = anual ? +(plan.price * 0.8).toFixed(2) : plan.price
             const precioAnual = +(precioFinal * 12).toFixed(2)
-            const FIRST = 'Tu primer reporte es gratis.'
+            const FIRST = PLAN_OFFER
             return (
               <Reveal key={plan.freq} delay={i * 80} className="h-full">
                 <PlanCard
@@ -895,9 +935,9 @@ export default function Landing2Page() {
                       href="/register"
                       data-gtm="cta_register_click" data-gtm-label={`plan_${plan.freq.toLowerCase()}_${anual ? 'anual' : 'mensual'}`}
                       className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-transform hover:scale-105"
-                      style={{ background: NAVY, color: CREAM, ...dmSansUpper }}
+                      style={ctaStyle}
                     >
-                      Contratar <Image src="/landing-2/icon-arrow-blue.png" alt="" width={14} height={14} />
+                      {OFFER_CTA} <ArrowIcon size={14} />
                     </Link>
                   </div>
                 </PlanCard>
@@ -1016,14 +1056,14 @@ export default function Landing2Page() {
           <Reveal className="lg:sticky lg:top-28 self-start order-1 lg:order-2">
             <h2 className={`${T.size50} mb-5`} style={{ ...newake, color: NAVY }}>Preguntas frecuentes</h2>
             <p className="text-base md:text-lg mb-8" style={{ color: BLACK, ...dmSans, textAlign: 'justify' }}>
-              Resolvemos las dudas más comunes sobre cómo funciona Omnireports, sus módulos y precios. Empieza gratis hoy mismo.
+              Resolvemos las dudas más comunes sobre cómo funciona Omnireports, sus módulos y precios. Prueba gratis 7 días.
             </p>
             <Link
               href="/register"
-              className="inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm text-white transition-transform hover:scale-105"
-              style={{ background: PURPLE, ...dmSansUpper }}
+              className="inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm transition-transform hover:scale-105"
+              style={ctaStyle}
             >
-              quiero unirme <Image src="/landing-2/icon-arrow-blue.png" alt="" width={16} height={16} />
+              {OFFER_CTA} <ArrowIcon size={16} />
             </Link>
           </Reveal>
         </div>

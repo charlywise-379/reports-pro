@@ -27,3 +27,29 @@
   font-display: swap;
   unicode-range: U+0024, U+0025, U+002D, U+002E, U+003F, U+00A9, U+00BF, U+201C, U+201D;
 }
+
+/* Vocales acentuadas y ñ: el archivo Newake (versión demo) las asigna al glifo
+   de la letra base SIN dibujar el acento (É se ve "E", Ú se ve "U", é se ve
+   "e"). Se declaran DESPUÉS de la cara de Newake para ganar en el solape de
+   rangos y que el navegador tome estos caracteres de un recorte (14 glifos,
+   ~3 KB) de DM Sans a peso 850 (OFL), que sí los dibuja y se acerca al grosor
+   de Newake. Las minúsculas llevan size-adjust porque la altura-x de DM Sans
+   es menor que la de Newake (543). */
+@font-face {
+  font-family: 'Newake';
+  src: url('/landing-2/fonts/DMSans-ExtraBold-accents.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+00C1, U+00C9, U+00CD, U+00D3, U+00DA, U+00D1, U+00DC;
+}
+
+@font-face {
+  font-family: 'Newake';
+  src: url('/landing-2/fonts/DMSans-ExtraBold-accents.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 105%;
+  unicode-range: U+00E1, U+00E9, U+00ED, U+00F3, U+00FA, U+00F1, U+00FC;
+}
