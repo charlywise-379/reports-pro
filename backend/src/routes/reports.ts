@@ -1,3 +1,4 @@
+import { isCompetitiveProject } from '../lib/projectModule'
 import { Router, Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { requireAuth } from '../middleware/auth'
@@ -21,6 +22,7 @@ router.post('/generate/:projectId', requireAuth, async (req: Request, res: Respo
     })
     if (!project) return res.status(404).json({ error: 'Proyecto no encontrado' })
     if ((project as any).userId !== userId) return res.status(403).json({ error: 'No tienes permiso para generar este reporte' })
+    if (!isCompetitiveProject(project)) return res.status(400).json({ error: 'Este módulo aún no genera reportes desde aquí' })
 
     if ((project as any).user?.accountType === 'PARTNER') {
       // 🔒 RESTRICCION PARTNER: 1 reporte al mes por proyecto
@@ -114,6 +116,7 @@ router.post('/generate-first-full/:projectId', requireAuth, async (req: Request,
     })
     if (!project) return res.status(404).json({ error: 'Proyecto no encontrado' })
     if ((project as any).userId !== userId) return res.status(403).json({ error: 'No tienes permiso para generar este reporte' })
+    if (!isCompetitiveProject(project)) return res.status(400).json({ error: 'Este módulo aún no genera reportes desde aquí' })
 
     if ((project as any).status !== 'ACTIVE') {
       return res.status(403).json({ error: 'not_active', message: 'Esta accion requiere una suscripcion activa.' })

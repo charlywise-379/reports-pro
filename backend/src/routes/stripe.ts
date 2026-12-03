@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express'
 import { stripe } from '../lib/stripe'
+import { portalSubscriptionQuery } from '../lib/projectModule'
 import { prisma } from '../lib/prisma'
 import { getPriceAmountUSD, resolvePriceId, configuredPriceIds } from '../lib/stripePriceMap'
 import { requireAuth } from '../middleware/auth'
@@ -336,15 +337,8 @@ router.post('/portal', requireAuth, async (req: Request, res: Response) => {
       return res.status(403).json({ error: 'No tienes permiso para acceder a esta suscripción' })
     }
 
-    const project = await (prisma.project as any).findFirst({
-      where: { userId },
-      orderBy: { createdAt: 'desc' }
-    })
-    if (!project) return res.status(404).json({ error: 'Proyecto no encontrado' })
-
-    const sub = await (prisma.subscription as any).findFirst({
-      where: { projectId: project.id }
-    })
+    // Con varias empresas o módulos el proyecto más reciente puede no tener suscripción: se usa la de pago del usuario.
+    const sub = await (prisma.subscription as any).findFirst(portalSubscriptionQuery(userId))
     if (!sub?.stripeSubscriptionId) {
       return res.status(400).json({ error: 'No tienes una suscripcion activa en Stripe' })
     }

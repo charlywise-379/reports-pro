@@ -1,3 +1,4 @@
+import { firstCompetitiveProjectId } from '../lib/projectModule'
 import { prisma } from '../lib/prisma'
 import { getResend } from '../lib/email'
 import { buildOnboardingReminderEmail } from '../lib/onboardingReminderEmail'
@@ -59,7 +60,7 @@ export async function sendOnboardingReminders(now: Date = new Date()): Promise<v
       where: { createdAt: { gte: oldest, lte: newest }, isSuspended: false },
       select: {
         id: true, email: true, fullName: true, company: true, createdAt: true, isSuspended: true,
-        projects: { select: { id: true, createdAt: true, competitiveSetup: { select: { companyName: true } } }, orderBy: { createdAt: 'desc' } },
+        projects: { select: { id: true, serviceType: true, createdAt: true, competitiveSetup: { select: { companyName: true } } }, orderBy: { createdAt: 'desc' } },
       },
     })
     if (!users.length) return
@@ -77,7 +78,7 @@ export async function sendOnboardingReminders(now: Date = new Date()): Promise<v
       isSuspended: !!u.isSuspended, confirmed: confirmed.has(u.id),
       hasConfiguredProject: (u.projects || []).some((p: any) => hasConfiguredSetup(p)),
       alreadyReminded: reminded.has(u.id),
-      pendingProjectId: u.projects?.[0]?.id ?? null,
+      pendingProjectId: firstCompetitiveProjectId(u.projects || []),
     }))
     const toSend = selectUsersToRemind(candidates, now)
     console.log(`[OnboardingReminder] ${candidates.length} registros recientes, ${toSend.length} a enviar`)

@@ -7,6 +7,7 @@ import { getPlanMonthlyUSD } from '../lib/stripePriceMap'
 import { autocompleteCompanyInfo, isPrivateOrLoopbackHost } from '../lib/onboardingAutocomplete'
 import { hasFreeFullReport } from '../lib/freeFullReport'
 import { summarizePromoAccess } from '../lib/userPromoAccess'
+import { isCompetitiveProject } from '../lib/projectModule'
 
 const router = Router()
 
@@ -128,6 +129,9 @@ router.post('/competitive', requireAuth, async (req: Request, res: Response) => 
       })
       if (!existingProject) {
         return res.status(403).json({ error: 'Proyecto no encontrado o no te pertenece' })
+      }
+      if (!isCompetitiveProject(existingProject)) {
+        return res.status(400).json({ error: 'El proyecto no es de Inteligencia Competitiva' })
       }
     } else {
       existingProject = await (prisma.project as any).findFirst({
@@ -343,6 +347,9 @@ router.post('/save', requireAuth, async (req: Request, res: Response) => {
       ? await (prisma.project as any).findFirst({ where: { id: projectId, userId } })
       : await (prisma.project as any).findFirst({ where: { userId, serviceType: ServiceType.COMPETITIVE_INTELLIGENCE } })
     if (!existingProject) return res.status(404).json({ error: 'Proyecto no encontrado' })
+    if (!isCompetitiveProject(existingProject)) {
+      return res.status(400).json({ error: 'El proyecto no es de Inteligencia Competitiva' })
+    }
 
     const finalName = (typeof companyName === 'string' && companyName.trim())
       ? companyName.trim()
@@ -468,6 +475,9 @@ router.post('/invite', requireAuth, async (req: Request, res: Response) => {
     const project = await (prisma.project as any).findUnique({ where: { id: projectId } })
     if (!project || project.userId !== userId) {
       return res.status(403).json({ error: 'No tienes permiso' })
+    }
+    if (!isCompetitiveProject(project)) {
+      return res.status(400).json({ error: 'Invitar colegas aún no está disponible para este módulo' })
     }
 
     // Guardar emails adicionales en el setup

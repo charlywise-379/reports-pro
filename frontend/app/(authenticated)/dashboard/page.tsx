@@ -1,11 +1,11 @@
 'use client'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import posthog from 'posthog-js'
 import TutorialModal, { hasSeenTutorial } from '../../../components/TutorialModal'
 import { dashboardTutorialSteps } from '../../../lib/tutorials'
+import AppNavbar from '../../../components/AppNavbar'
 import Select from '../../../components/Select'
 import { dashboardUrl, getSelectedProjectId, setSelectedProjectId } from '@/lib/selectedProject'
 
@@ -596,26 +596,8 @@ export default function DashboardPage() {
     <main style={{ minHeight:'100vh', background:T.bg, color:T.text, fontFamily:'"Plus Jakarta Sans",system-ui,sans-serif', overflowX:'hidden', transition:'background 0.2s, color 0.2s' }}>
       <style>{`*{box-sizing:border-box;margin:0;padding:0} @keyframes spin{to{transform:rotate(360deg)}} button:active{opacity:0.7!important;transform:scale(0.97);transition:opacity 0.1s,transform 0.1s} a:active{opacity:0.7!important;transform:scale(0.97)}`}</style>
 
-      {/* NAVBAR */}
-      <nav style={{ borderBottom:`1px solid ${T.navBorder}`, background:T.navBg, position:'sticky', top:0, zIndex:50, padding: isMobile ? '10px 16px' : '0 28px', height: isMobile ? 'auto' : 56, display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap: isMobile ? 'wrap' : 'nowrap', gap: isMobile ? 8 : 0 }}>
-        <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-          <img src={isDark ? '/logo-full.png' : '/logo-full-dark.png'} alt="Omni Reports" style={{ height: isMobile ? 28 : 34, width:'auto' }} />
-          <div style={{ fontSize:10, color: isDark ? T.textMuted : "#AFA9EC" }}>Inteligencia Competitiva · AI</div>
-        </div>
-        <div style={{ display:'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'flex-end' : 'center', gap: isMobile ? 4 : 14 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:6, background:'rgba(110,231,164,0.1)', border:'1px solid rgba(110,231,164,0.2)', borderRadius:20, padding:'4px 10px' }}>
-            <div style={{ width:6, height:6, borderRadius:'50%', background:'#6EE7A4', flexShrink:0 }} />
-            <span style={{ fontSize:10, fontWeight:700, letterSpacing:'0.08em', color:'#6EE7A4' }}>SISTEMA ACTIVO</span>
-          </div>
-          {!isMobile && <span style={{ fontSize:12, color: isDark ? T.textMuted : "#AFA9EC" }}>{user?.email}</span>}
-          <button onClick={toggleTheme} style={{ fontSize:18, background:'none', border:'none', cursor:'pointer', padding:'4px 6px', borderRadius:8, lineHeight:1, opacity: isDark ? 1 : 0.9 }} title={isDark ? 'Modo claro' : 'Modo oscuro'}>
-            {isDark ? '☀️' : '🌙'}
-          </button>
-          <button onClick={() => setShowTutorial(true)} style={{ fontSize:11, color: isDark ? T.textMuted : "#AFA9EC", background:'none', border:'none', cursor:'pointer', fontWeight:600, marginTop: isMobile ? 4 : 0, padding:0 }}>¿Cómo funciona?</button>
-          <Link href="/cuenta" style={{ fontSize:11, color: isDark ? T.textMuted : "#AFA9EC", fontWeight:600, textDecoration:'none', marginTop: isMobile ? 4 : 0 }}>Mi cuenta</Link>
-          <button onClick={handleLogout} style={{ fontSize:11, color: isDark ? T.textMuted : "#AFA9EC", background:'none', border:'none', cursor:'pointer', fontWeight:600, marginTop: isMobile ? 4 : 0 }}>Salir →</button>
-        </div>
-      </nav>
+      {/* NAVBAR: componente común de la plataforma (el mismo para todos los módulos) */}
+      <AppNavbar subtitle="Inteligencia Competitiva · AI" isDark={isDark} onToggleTheme={toggleTheme} onHelp={() => setShowTutorial(true)} />
 
       <div style={{ maxWidth:1200, margin:'0 auto', padding: isMobile ? '16px 16px 60px' : '28px 28px 60px' }}>
 

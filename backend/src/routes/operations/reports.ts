@@ -1,3 +1,4 @@
+import { isCompetitiveProject } from '../../lib/projectModule'
 import { Router, Request, Response } from 'express'
 import { prisma } from '../../lib/prisma'
 import { requireAdmin } from '../../middleware/requireAdmin'
@@ -98,6 +99,9 @@ router.post('/:id/regenerate', requireAdmin, async (req: Request, res: Response)
   try {
     const report = await prisma.report.findUnique({ where: { id: req.params.id as string }, include: { project: true } })
     if (!report) return res.status(404).json({ error: 'Reporte no encontrado' })
+    if (!isCompetitiveProject(report.project)) {
+      return res.status(400).json({ error: 'module_not_supported', message: 'Este módulo aún no se puede regenerar desde Operations.' })
+    }
 
     // Replicar el mismo chequeo de suscripcion activa/trial vigente que hace el worker
     // (backend/src/workers/reportWorker.ts) para evitar encolar jobs que el worker va a saltar en silencio.
