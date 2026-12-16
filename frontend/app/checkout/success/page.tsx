@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import posthog from 'posthog-js'
 import { trackMeta } from '@/lib/metaPixel'
+import { gtmEvent } from '@/lib/gtm'
 import { getCampaign, metaCampaignParams } from '@/lib/campaign'
 
 type PollingStatus = 'waiting' | 'active' | 'timeout' | 'error'
@@ -52,6 +53,8 @@ function SuccessContent() {
               predicted_ltv: verifyData.predictedLtv ?? verifyData.amount,
               ...metaCampaignParams(getCampaign()),
             }, { once: `subscribe:${sessionId}`, eventID: `subscribe_${sessionId}` })
+            // GA4 `purchase`: solo con un cobro real (la prueba de 7 días no es compra). transaction_id evita duplicados al recargar.
+            gtmEvent('purchase', { transaction_id: sessionId, value: verifyData.amount, currency: verifyData.currency || 'USD' })
           }
           setStatus('active')
           setTimeout(() => router.push('/dashboard?verified=1&sid=' + sessionId), 1500)
