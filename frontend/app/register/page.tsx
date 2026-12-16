@@ -102,6 +102,8 @@ export default function RegisterPage() {
       const campaign = getCampaign()
       trackMeta('CompleteRegistration', metaCampaignParams(campaign), { once: `registration:${email.trim().toLowerCase()}` })
       gtmEvent('register_success', { has_promo_code: !!promoCode.trim(), ...campaign })
+      // Nombre recomendado por GA4: es el que escucha el contenedor GTM publicado (v2) para contar registros.
+      gtmEvent('sign_up', { method: 'email' })
       setSuccess(true)
     } catch (e) {
       gtmEvent('register_error', { status: 0, code: 'network' })
