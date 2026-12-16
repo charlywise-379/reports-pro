@@ -52,6 +52,8 @@ html:has(.lp){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .lp :focus-visible{outline:2px solid var(--lila2);outline-offset:3px;border-radius:8px}
 .lp.js .rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
 .lp.js .rv.in{opacity:1;transform:none}
+/* El primer pantallazo (hero) se pinta de inmediato: no depende del JS para aparecer, así el LCP no espera a la hidratación. */
+.lp.js .hero .rv{opacity:1;transform:none;transition:none}
 .lp .nav{position:fixed;inset:0 0 auto 0;z-index:50;height:60px;background:rgba(251,251,253,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);transition:box-shadow .3s}
 .lp .nav.scr{box-shadow:0 1px 0 var(--line)}
 .lp .nav .wrap{display:flex;align-items:center;height:60px;gap:28px}

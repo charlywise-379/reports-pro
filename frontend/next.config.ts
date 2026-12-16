@@ -2,6 +2,12 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Imágenes de la landing: caché de una semana en el navegador y la CDN (por defecto Vercel las revalida en cada visita).
+  async headers() {
+    return [
+      { source: "/landing-nueva/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
+    ];
+  },
   async rewrites() {
     return [
       {
