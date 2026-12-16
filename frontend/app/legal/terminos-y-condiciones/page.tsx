@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import LegalShell from '../LegalShell'
 
 export const metadata = {
   title: 'Términos y Condiciones · Omni Reports',
@@ -9,16 +10,7 @@ const LAST_UPDATED = '31 de agosto de 2026'
 
 export default function TerminosYCondicionesPage() {
   return (
-    <main className="min-h-screen bg-[#060609] text-white">
-      <div className="max-w-3xl mx-auto px-6 py-14">
-        <Link href="/" className="inline-flex items-center mb-8">
-          <img src="/logo-full.png" alt="Omni Reports" className="h-10 w-auto" />
-        </Link>
-
-        <h1 className="text-3xl font-black mb-2">Términos y Condiciones de Uso</h1>
-        <p className="text-gray-500 text-sm mb-10">Última actualización: {LAST_UPDATED}</p>
-
-        <div className="space-y-8 text-gray-300 text-sm leading-relaxed [&_h2]:text-white [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mb-3 [&_p]:mb-3 [&_li]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:text-white">
+    <LegalShell title="Términos y Condiciones de Uso" updated={LAST_UPDATED} other={{ href: '/legal/aviso-de-privacidad', label: 'Aviso de Privacidad' }}>
 
           <section>
             <h2>1. Identidad del prestador del servicio</h2>
@@ -197,13 +189,6 @@ export default function TerminosYCondicionesPage() {
             </p>
           </section>
 
-        </div>
-
-        <div className="mt-12 pt-6 border-t border-white/10 flex gap-6 text-sm">
-          <Link href="/legal/aviso-de-privacidad" className="text-blue-400 hover:text-blue-300">Aviso de Privacidad →</Link>
-          <Link href="/" className="text-gray-500 hover:text-gray-400">← Volver al inicio</Link>
-        </div>
-      </div>
-    </main>
+        </LegalShell>
   )
 }

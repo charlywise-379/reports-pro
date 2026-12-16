@@ -1,0 +1,27 @@
+/* Páginas legales con la identidad de la landing nueva. Todo acotado a .lp (tokens y fuentes vienen de _landing/home.css). */
+.lp .legal-hero{padding:132px 0 8px}
+.lp .legal-hero .wrap,.lp .legal-doc .wrap{max-width:860px}
+.lp .legal-hero .mod-tag{margin-bottom:22px}
+.lp .legal-hero h1{font-size:clamp(36px,5.2vw,60px);letter-spacing:-.035em;line-height:1.04}
+.lp .legal-meta{margin-top:18px;font-size:15px;color:var(--ink3);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lp .legal-meta i{width:4px;height:4px;border-radius:50%;background:var(--ink3);display:inline-block}
+.lp .legal-doc{padding:36px 0 88px}
+.lp .legal-doc .paper{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh-2),inset 0 0 0 1px var(--line);padding:clamp(24px,5vw,56px)}
+.lp .legal-body > section{padding:30px 0;border-top:1px solid var(--line)}
+.lp .legal-body > section:first-child{border-top:0;padding-top:4px}
+.lp .legal-body > section:last-child{padding-bottom:4px}
+.lp .legal-body h2{font:600 clamp(20px,2.2vw,24px)/1.25 var(--f-d);letter-spacing:-.02em;color:var(--ink);margin:0 0 14px}
+.lp .legal-body p{margin:0 0 14px;color:var(--ink2);font-size:16.5px;line-height:1.72}
+.lp .legal-body p:last-child{margin-bottom:0}
+.lp .legal-body ul,.lp .legal-body ol{margin:0 0 14px;padding-left:22px;color:var(--ink2);font-size:16.5px;line-height:1.7}
+.lp .legal-body ul{list-style:disc}.lp .legal-body ol{list-style:decimal}
+.lp .legal-body li{margin:0 0 8px}
+.lp .legal-body li::marker{color:var(--violet)}
+.lp .legal-body strong{color:var(--ink);font-weight:600}
+.lp .legal-body a{color:var(--violet);text-decoration:underline;text-decoration-color:rgba(83,74,183,.35);text-underline-offset:3px;transition:text-decoration-color .2s}
+.lp .legal-body a:hover{text-decoration-color:var(--violet)}
+.lp .legal-more{margin-top:28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.lp .legal-more a{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink2);padding:10px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2);background:var(--card);transition:color .2s,box-shadow .2s}
+.lp .legal-more a:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink3)}
+.lp .legal-more a.next{color:var(--violet);box-shadow:inset 0 0 0 1px rgba(83,74,183,.35)}
+@media (max-width:560px){.lp .legal-hero{padding-top:104px}.lp .legal-doc{padding-bottom:56px}}
