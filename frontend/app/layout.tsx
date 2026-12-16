@@ -4,6 +4,7 @@ import "./globals.css";
 import "./fonts.css";
 import MetaPixel from "./MetaPixel";
 import GoogleTagManager from "./GoogleTagManager";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -53,6 +54,7 @@ export default function RootLayout({
         <GoogleTagManager />
         {children}
         <MetaPixel />
+        <Analytics />
       </body>
     </html>
   );
