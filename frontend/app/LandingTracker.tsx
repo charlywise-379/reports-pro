@@ -3,6 +3,7 @@
 //  - Clics: un solo listener global. Enlaces a /register y /login se detectan solos (cta_register_click /
 //    cta_login_click) con la sección donde están; cualquier elemento con data-gtm="evento" también dispara.
 //    Atributos opcionales: data-gtm-label="..." (qué se clicó).
+//  - Controles de la landing nueva (carruseles, FAQ, interruptor de precios): carousel_click, faq_toggle y pricing_toggle.
 //  - Secciones: toda <section data-gtm-section="nombre"> dispara landing_section_view al verse (una vez).
 //  - Scroll: landing_scroll al llegar a 25/50/75/90 % de la página (una vez cada uno).
 //  - Formularios: data-gtm-form="nombre" dispara form_start al enfocar el primer campo (solo el nombre del
@@ -29,6 +30,23 @@ export default function LandingTracker() {
     const onClick = (e: MouseEvent) => {
       const target = e.target as Element | null
       if (!target?.closest) return
+      // Controles de la landing nueva: mismos eventos que medía la landing anterior (carousel_click, faq_toggle, pricing_toggle).
+      const arrow = target.closest('button.arw') as HTMLElement | null
+      if (arrow) { gtmEvent('carousel_click', { location: locationOf(arrow), label: arrow.getAttribute('aria-label') || '' }); return }
+      const summary = target.closest('.faq summary') as HTMLElement | null
+      if (summary) {
+        const wasOpen = (summary.parentElement as HTMLDetailsElement | null)?.open === true
+        const q = (summary.textContent || '').replace(/\s+/g, ' ').replace(/^\d+\s*-\s*/, '').trim().slice(0, 40)
+        gtmEvent('faq_toggle', { location: locationOf(summary), label: `${wasOpen ? 'cerrar' : 'abrir'}_${q}` })
+        return
+      }
+      const priceCtl = target.closest('#sw, .lb') as HTMLElement | null
+      if (priceCtl) {
+        const annualNow = document.getElementById('sw')?.getAttribute('aria-checked') === 'true'
+        const toAnnual = priceCtl.id === 'sw' ? !annualNow : priceCtl.dataset.set === '1'
+        if (toAnnual !== annualNow) gtmEvent('pricing_toggle', { location: locationOf(priceCtl), label: toAnnual ? 'a_anual' : 'a_mensual' })
+        return
+      }
       const tagged = target.closest('[data-gtm]') as HTMLElement | null
       const link = target.closest('a') as HTMLAnchorElement | null
       const location = locationOf(tagged || link || target)
