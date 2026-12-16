@@ -1,3 +1,4 @@
+import { sanitizeCampaign } from '../lib/campaignMeta'
 import { Router, Request, Response } from 'express'
 import { supabaseAdmin } from '../lib/supabaseAdmin'
 import { sendConfirmationEmail } from '../lib/email'
@@ -13,7 +14,7 @@ const LEGAL_DOCS_VERSION = '2026-08-31'
 
 router.post('/register', async (req: Request, res: Response) => {
   try {
-    const { firstName, lastName, email, password, phone, company, city, state, country, acceptedTerms, promoCode } = req.body
+    const { firstName, lastName, email, password, phone, company, city, state, country, acceptedTerms, promoCode, campaign } = req.body
 
     if (typeof firstName !== 'string' || !firstName.trim()) {
       return res.status(400).json({ error: 'Nombre requerido' })
@@ -68,6 +69,7 @@ router.post('/register', async (req: Request, res: Response) => {
       return res.status(409).json({ code: 'registration_pending', error: 'Ya iniciaste el registro con este correo. Revisa tu bandeja de entrada para confirmarlo.' })
     }
 
+    const campaignMeta = sanitizeCampaign(campaign)
     const redirectTo = `${process.env.FRONTEND_URL}/login?confirmed=1`
 
     const { data, error } = await supabaseAdmin.auth.admin.generateLink({
@@ -75,7 +77,7 @@ router.post('/register', async (req: Request, res: Response) => {
       email: email.trim(),
       password,
       options: {
-        data: { full_name: fullName },
+        data: { full_name: fullName, ...(Object.keys(campaignMeta).length ? { campaign: campaignMeta } : {}) },
         redirectTo,
       },
     })

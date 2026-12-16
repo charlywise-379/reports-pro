@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import posthog from 'posthog-js'
 import { gtmEvent } from '../../../lib/gtm'
+import { trackMeta } from '../../../lib/metaPixel'
+import { getCampaign, buildBriefEvent, type BriefEventName } from '../../../lib/campaign'
 import { dashboardUrl } from '@/lib/selectedProject'
 import { FaInstagram, FaFacebook, FaXTwitter, FaLinkedin, FaTiktok, FaYoutube } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
@@ -1416,6 +1418,7 @@ export default function OnboardingPage() {
   const [errorMsg, setErrorMsg] = useState('')
   const [isEditing, setIsEditing] = useState(false)
   const [dataLoaded, setDataLoaded] = useState(false)
+  const [existingChecked, setExistingChecked] = useState(false)
   const [projectIdParam, setProjectIdParam] = useState<string | null>(null)
   const dashPath = projectIdParam ? `/dashboard?projectId=${encodeURIComponent(projectIdParam)}` : '/dashboard'
   // Por defecto NO partner: si el fetch de accountType falla o no confirma 'PARTNER',
@@ -1486,6 +1489,17 @@ export default function OnboardingPage() {
     lastTrackedStep.current = step
     gtmEvent('onboarding_step_view', { step, step_name: STEPS[step - 1]?.label, is_editing: isEditing })
   }, [step, isEditing])
+
+  // Meta: eventos personalizados del brief (BriefStarted / BriefCompleted), una vez por usuario+proyecto y con
+  // event_id estable para deduplicar. Solo en un brief nuevo (no al editar). Llevan los utm_* de la primera visita.
+  const trackBrief = (name: BriefEventName, stepNum?: number) => {
+    const ev = buildBriefEvent(name, { userId, projectId: projectIdParam, step: stepNum }, getCampaign())
+    trackMeta(ev.eventName, ev.metaParams, { once: ev.onceKey, eventID: ev.eventID, custom: true })
+  }
+  useEffect(() => {
+    if (step === 1 && userId && existingChecked && !isEditing) trackBrief('BriefStarted', 1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, userId, existingChecked, isEditing])
 
   // Cargar datos existentes del proyecto y step inicial de URL
   useEffect(() => {
@@ -1587,7 +1601,7 @@ export default function OnboardingPage() {
         }))
       } catch(e) { console.error('Error cargando datos:', e) }
     }
-    loadExisting()
+    loadExisting().finally(() => setExistingChecked(true))
   }, [])
 
   const saveProgress = async () => {
@@ -1661,7 +1675,9 @@ export default function OnboardingPage() {
         monitor_areas: (data.monitorAreas || []).length,
         is_editing: isEditing,
       })
+      if (!isEditing) trackBrief('BriefCompleted')
       gtmEvent('onboarding_complete', {
+        ...getCampaign(),
         plan: String(data.frequency || 'WEEKLY').toLowerCase(),
         billing: data.annualBilling ? 'annual' : 'monthly',
         direct_competitors: (data.directCompetitors || []).filter((c: any) => c.name).length,

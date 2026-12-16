@@ -17,12 +17,14 @@ function markSent(key: string): void {
   try { localStorage.setItem(`meta_evt:${key}`, '1') } catch { /* modo privado: se ignora */ }
 }
 
-export function trackMeta(event: string, params?: FbqParams, opts: { once?: string; eventID?: string } = {}): void {
+export function trackMeta(event: string, params?: FbqParams, opts: { once?: string; eventID?: string; custom?: boolean } = {}): void {
   if (typeof window === 'undefined' || typeof window.fbq !== 'function' || !META_PIXEL_ID) return
   if (opts.once && alreadySent(opts.once)) return
   try {
-    if (opts.eventID) window.fbq('track', event, params || {}, { eventID: opts.eventID })
-    else window.fbq('track', event, params || {})
+    // Los eventos que no son estándar de Meta (BriefStarted, BriefCompleted) deben ir con trackCustom.
+    const method = opts.custom ? 'trackCustom' : 'track'
+    if (opts.eventID) window.fbq(method, event, params || {}, { eventID: opts.eventID })
+    else window.fbq(method, event, params || {})
     if (opts.once) markSent(opts.once)
   } catch { /* nunca romper la UI por medición */ }
 }

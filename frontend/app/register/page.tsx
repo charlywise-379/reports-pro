@@ -6,6 +6,7 @@ import posthog from 'posthog-js'
 import { trackMeta } from '@/lib/metaPixel'
 import { resendConfirmationEmail } from '@/lib/authLinkError'
 import { gtmEvent } from '@/lib/gtm'
+import { captureCampaignFromUrl, getCampaign, metaCampaignParams } from '@/lib/campaign'
 
 export default function RegisterPage() {
   const [step, setStep] = useState<1 | 2>(1)
@@ -25,6 +26,9 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState(false)
   const [pendingConfirmation, setPendingConfirmation] = useState(false)
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+
+  // Entrar directo a /register con una URL de anuncio también cuenta como primera visita.
+  useEffect(() => { captureCampaignFromUrl() }, [])
 
   // GTM: embudo de registro. Solo se envía el nombre del campo, nunca lo que escribe la persona.
   useEffect(() => { gtmEvent('register_step_view', { step }) }, [step])
@@ -83,7 +87,7 @@ export default function RegisterPage() {
       const res = await fetch(`${BACKEND}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ firstName, lastName, email, password, phone, company, city, state, country, acceptedTerms: true, promoCode }),
+        body: JSON.stringify({ firstName, lastName, email, password, phone, company, city, state, country, acceptedTerms: true, promoCode, campaign: getCampaign() }),
       })
       const result = await res.json()
       if (!res.ok) {
@@ -95,8 +99,9 @@ export default function RegisterPage() {
         return
       }
       posthog.capture('user_signed_up', { email, name: `${firstName} ${lastName}` })
-      trackMeta('CompleteRegistration', {}, { once: `registration:${email.trim().toLowerCase()}` })
-      gtmEvent('register_success', { has_promo_code: !!promoCode.trim() })
+      const campaign = getCampaign()
+      trackMeta('CompleteRegistration', metaCampaignParams(campaign), { once: `registration:${email.trim().toLowerCase()}` })
+      gtmEvent('register_success', { has_promo_code: !!promoCode.trim(), ...campaign })
       setSuccess(true)
     } catch (e) {
       gtmEvent('register_error', { status: 0, code: 'network' })
@@ -135,7 +140,7 @@ export default function RegisterPage() {
           </Link>
           <div className="inline-flex items-center gap-2 bg-green-500/15 border border-green-500/25 text-green-400 text-xs font-bold px-3 py-1.5 rounded-full mb-4">
             <Sparkles size={12} />
-            7 días gratis · Sin tarjeta de crédito
+            7 días gratis · Sin tarjeta para crear tu cuenta · Ningún cargo durante esos días
           </div>
           <h1 className="text-2xl font-black mb-2">Crea tu cuenta gratis</h1>
           <p className="text-gray-400 text-sm">Tu primer reporte AI en menos de 5 minutos</p>
@@ -282,7 +287,7 @@ export default function RegisterPage() {
           </div>
         </div>
         <div className="flex items-center justify-center gap-6 mt-6 text-xs text-gray-600">
-          <div className="flex items-center gap-1.5"><CheckCircle size={12} className="text-green-500" />Sin tarjeta requerida</div>
+          <div className="flex items-center gap-1.5"><CheckCircle size={12} className="text-green-500" />Sin tarjeta para crear tu cuenta</div>
           <div className="flex items-center gap-1.5"><CheckCircle size={12} className="text-green-500" />7 días gratis</div>
           <div className="flex items-center gap-1.5"><CheckCircle size={12} className="text-green-500" />Cancela cuando quieras</div>
         </div>

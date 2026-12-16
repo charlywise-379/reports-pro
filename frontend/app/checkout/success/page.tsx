@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import posthog from 'posthog-js'
 import { trackMeta } from '@/lib/metaPixel'
+import { getCampaign, metaCampaignParams } from '@/lib/campaign'
 
 type PollingStatus = 'waiting' | 'active' | 'timeout' | 'error'
 
@@ -43,12 +44,13 @@ function SuccessContent() {
           posthog.capture('subscription_activated', { session_id: sessionId })
           // Una sola vez por sesión de checkout (aunque recarguen la página); eventID = sesión de Stripe.
           if (verifyData.status === 'trialing') {
-            trackMeta('StartTrial', { value: 0, currency: 'USD' }, { once: `trial:${sessionId}`, eventID: `trial_${sessionId}` })
+            trackMeta('StartTrial', { value: 0, currency: 'USD', ...metaCampaignParams(getCampaign()) }, { once: `trial:${sessionId}`, eventID: `trial_${sessionId}` })
           } else if (verifyData.status === 'active' && typeof verifyData.amount === 'number' && verifyData.amount > 0) {
             trackMeta('Subscribe', {
               value: verifyData.amount,
               currency: verifyData.currency || 'USD',
               predicted_ltv: verifyData.predictedLtv ?? verifyData.amount,
+              ...metaCampaignParams(getCampaign()),
             }, { once: `subscribe:${sessionId}`, eventID: `subscribe_${sessionId}` })
           }
           setStatus('active')
