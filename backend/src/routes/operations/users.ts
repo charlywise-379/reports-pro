@@ -45,9 +45,10 @@ router.get('/', requireAdmin, async (req: Request, res: Response) => {
     // Estado de confirmación del correo (vive en auth.users de Supabase, no en public.users).
     const ids = users.map(u => u.id)
     const authRows = ids.length
-      ? await prisma.$queryRaw<{ id: string; confirmed: boolean }[]>`select id::text as id, email_confirmed_at is not null as confirmed from auth.users where id::text = any(${ids})`
+      ? await prisma.$queryRaw<{ id: string; confirmed: boolean; confirmed_at: Date | null }[]>`select id::text as id, email_confirmed_at is not null as confirmed, email_confirmed_at as confirmed_at from auth.users where id::text = any(${ids})`
       : []
     const confirmedById = new Map(authRows.map(r => [r.id, r.confirmed]))
+    const confirmedAtById = new Map(authRows.map(r => [r.id, r.confirmed_at]))
 
     res.json({
       users: users.map(u => ({
@@ -63,6 +64,7 @@ router.get('/', requireAdmin, async (req: Request, res: Response) => {
         maxProjects: u.maxProjects,
         partnerAgency: u.partnerAgency,
         emailConfirmed: confirmedById.get(u.id) ?? true,
+        emailConfirmedAt: confirmedAtById.get(u.id) ?? null,
       })),
       total,
       page: parseInt(page),

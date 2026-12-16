@@ -7,10 +7,15 @@ import { useTheme } from '@/lib/operations/ThemeContext'
 import { StatusBadge, Avatar } from '@/lib/operations/StatusBadge'
 import Select from '@/components/Select'
 
+// Fecha y hora en horario de Ciudad de México (las fechas llegan en UTC).
+const fmtDateTime = (iso?: string | null) => iso
+  ? new Date(iso).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  : null
+
 type UserRow = {
   id: string; email: string; fullName: string | null; phone: string | null
   isSuspended: boolean; createdAt: string; projectCount: number; modules: string[]
-  maxProjects: number; accountType: string; emailConfirmed: boolean
+  maxProjects: number; accountType: string; emailConfirmed: boolean; emailConfirmedAt: string | null
 }
 
 const actionBtn = (T: any, danger?: boolean): React.CSSProperties => ({
@@ -159,10 +164,10 @@ export default function OperationsUsersPage() {
       </div>
 
       <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12, overflow: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 700 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 900 }}>
           <thead>
             <tr style={{ borderBottom: `1px solid ${T.border}`, textAlign: 'left' }}>
-              {['Usuario', 'Teléfono', 'Empresas', 'Módulos', 'Estado', 'Acciones'].map(h => (
+              {['Usuario', 'Teléfono', 'Empresas', 'Módulos', 'Alta', 'Correo confirmado', 'Estado', 'Acciones'].map(h => (
                 <th key={h} style={{ padding: '10px 14px', color: T.textMuted, fontWeight: 600, fontSize: 11 }}>{h}</th>
               ))}
             </tr>
@@ -182,6 +187,10 @@ export default function OperationsUsersPage() {
                 <td style={{ padding: '10px 14px', fontSize: 12, color: T.text }}>{u.phone || '—'}</td>
                 <td style={{ padding: '10px 14px' }}>{u.projectCount}/{u.accountType === 'PARTNER' ? '∞' : u.maxProjects}</td>
                 <td style={{ padding: '10px 14px', fontSize: 11, color: T.textMuted }}>{u.modules.join(', ') || '—'}</td>
+                <td style={{ padding: '10px 14px', fontSize: 12, color: T.text, whiteSpace: 'nowrap' }}>{fmtDateTime(u.createdAt) || '—'}</td>
+                <td style={{ padding: '10px 14px', fontSize: 12, whiteSpace: 'nowrap', color: u.emailConfirmed ? T.text : T.warning }}>
+                  {u.emailConfirmedAt ? fmtDateTime(u.emailConfirmedAt) : u.emailConfirmed ? '—' : 'Sin confirmar'}
+                </td>
                 <td style={{ padding: '10px 14px' }}>
                   {u.isSuspended
                     ? <StatusBadge label="Suspendido" color={T.danger} icon={Ban} />
