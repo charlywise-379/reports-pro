@@ -1,7 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PUBLIC_ROUTES = ['/', '/login', '/register', '/reset-password', '/landing-2']
+// Rutas del portal que exigen sesión. Todo lo demás es público o no existe (y muestra la 404 propia): la landing, /login,
+// /register, /legal/* y las páginas inexistentes no deben mandar al visitante a iniciar sesión.
+// Al crear una ruta autenticada nueva, agrégala aquí (además, cada pantalla del portal revisa la sesión por su cuenta).
+const PROTECTED_PREFIXES = ['/dashboard', '/modulos', '/onboarding', '/cuenta', '/checkout', '/upgrade']
+const isProtectedPath = (pathname: string) => PROTECTED_PREFIXES.some(p => pathname === p || pathname.startsWith(p + '/'))
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
@@ -40,9 +44,7 @@ export async function proxy(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  const isPublicRoute = PUBLIC_ROUTES.includes(pathname)
-
-  if (!user && !isPublicRoute) {
+  if (!user && isProtectedPath(pathname)) {
     const loginUrl = new URL('/login', request.url)
     return NextResponse.redirect(loginUrl)
   }
