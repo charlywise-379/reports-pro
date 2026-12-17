@@ -54,6 +54,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|ingest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|otf|ttf|woff|woff2)$).*)',
+    // La landing (/), las páginas legales y la landing anterior son públicas y no necesitan sesión: el proxy no corre en ellas,
+    // así la CDN las sirve directo (menos TTFB) sin pasar por Supabase. El ".+" final deja fuera la raíz exacta.
+    '/((?!_next/static|_next/image|favicon.ico|ingest|legal|landing-anterior|.*\\.(?:svg|png|jpg|jpeg|gif|webp|otf|ttf|woff|woff2)$).+)',
   ],
 }

@@ -4,6 +4,7 @@ import "./globals.css";
 import "./fonts.css";
 import MetaPixel from "./MetaPixel";
 import GoogleTagManager from "./GoogleTagManager";
+import PlatformFonts from "./PlatformFonts";
 import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
@@ -41,16 +42,8 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${dmSans.variable} h-full antialiased`}
     >
-      <head>
-        {/* Plus Jakarta Sans: la tipografía del dashboard, la cuenta, el checkout y los módulos. Estas pantallas la piden
-            por nombre ("Plus Jakarta Sans") y hasta ahora no se cargaba en ningún lado, así que los clientes veían la
-            fuente del sistema. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter+Tight:wght@500;600;700&display=swap" />
-      </head>
       <body className="min-h-full flex flex-col">
+        <PlatformFonts />
         <GoogleTagManager />
         {children}
         <MetaPixel />

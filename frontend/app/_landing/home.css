@@ -14,8 +14,8 @@
   --sh-2:0 1px 2px rgba(25,20,98,.05),0 8px 24px rgba(25,20,98,.06),0 24px 48px -12px rgba(25,20,98,.08);
   --sh-3:0 2px 4px rgba(25,20,98,.05),0 18px 40px -8px rgba(25,20,98,.14),0 60px 120px -24px rgba(25,20,98,.22);
   --ease:cubic-bezier(.22,.8,.24,1);
-  --f-d:"Inter Tight","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-t:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-d:var(--font-inter-tight),"Inter Tight","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-t:var(--font-inter),"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --gut:max(20px,calc((100vw - 1180px)/2));
 }
 .lp *{box-sizing:border-box}
