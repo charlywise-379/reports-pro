@@ -6,6 +6,7 @@ import { prisma } from '../lib/prisma'
 import { evaluatePartnerRegistration } from '../lib/partners'
 import { enqueueMailchimpSync } from '../lib/lifecycleQueue'
 import { createResendConfirmation } from '../lib/resendConfirmation'
+import { notifySuperAdmins } from '../lib/adminSignupNotice'
 
 const router = Router()
 
@@ -143,6 +144,13 @@ router.post('/register', async (req: Request, res: Response) => {
     }
 
     await sendConfirmationEmail(email.trim(), fullName, data.properties.action_link)
+
+    // Aviso a los Super Admin del backoffice (preregistro); no bloquea ni rompe el registro.
+    void notifySuperAdmins('registered', {
+      fullName, email: normalizedEmail, createdAt: new Date(),
+      company: typeof company === 'string' && company.trim() ? company.trim() : null,
+      phone: typeof phone === 'string' && phone.trim() ? phone.trim() : null,
+    })
 
     return res.json({ ok: true })
   } catch (e: any) {

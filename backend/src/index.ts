@@ -26,6 +26,7 @@ import { startLifecycleWorker } from "./workers/lifecycleWorker"
 import { scheduleReports } from "./jobs/scheduleReports"
 import { sendRenewalReminders } from "./jobs/sendRenewalReminders"
 import { sendOnboardingReminders } from "./jobs/sendOnboardingReminders"
+import { notifyConfirmedSignups } from "./jobs/notifyConfirmedSignups"
 import { loadSecrets, startSecretsRefresh } from "./lib/config"
 
 dotenv.config()
@@ -173,6 +174,10 @@ async function start() {
   sendOnboardingReminders()
   setInterval(() => sendOnboardingReminders(), 60 * 60 * 1000)
   console.log("Recordatorio de onboarding activo cada hora")
+
+  // Aviso a Super Admin cuando un usuario confirma su correo (cada 2 min).
+  setInterval(() => notifyConfirmedSignups(), 2 * 60 * 1000)
+  console.log("Aviso de confirmaciones activo cada 2 minutos")
 
   app.listen(Number(PORT), "0.0.0.0", () => {
     console.log("Servidor corriendo en puerto " + PORT)
