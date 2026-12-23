@@ -16,7 +16,12 @@ export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
 
 import posthog from "posthog-js";
 
-posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN!, {
+// Token público de captura (phc_): solo permite enviar eventos, igual que el DSN de Sentry de arriba.
+// Va fijo en el código a propósito: así no depende de ninguna variable de entorno y una clave
+// personal (phx_) nunca puede terminar incrustada en el JavaScript del navegador.
+const POSTHOG_PROJECT_TOKEN = "phc_ogqVXq5zPHbC55SeNNir4wJLCAUSJjD6VuLNz48SbkT3";
+
+posthog.init(POSTHOG_PROJECT_TOKEN, {
   api_host: "/ingest",
   ui_host: "https://us.posthog.com",
   defaults: "2026-01-30",
